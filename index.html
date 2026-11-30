@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smokey Panda — Мини-приложение</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #07060a;
+      --card: #120f18;
+      --card-2: #1a1424;
+      --border: #331c3a;
+      --pink: #ff1e9e;
+      --pink-bright: #ff77c8;
+      --pink-glow: rgba(255, 30, 158, 0.35);
+      --text: #f9f6fc;
+      --muted: #b29eb8;
+      --ok: #38d996;
+      --danger: #ff5c8a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 175px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 30, 158, 0.2), transparent 44%),
+        radial-gradient(circle at 85% 15%, rgba(255, 30, 158, 0.1), transparent 45%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #1b1223 0%, #0d0a12 100%);
+      border: 1px solid var(--pink);
+      box-shadow: 0 0 22px var(--pink-glow);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--pink);
+      box-shadow: 0 0 14px var(--pink-glow);
+      background: #09080c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 12px var(--pink-glow);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-18 {
+      border: 1px solid var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+      background: rgba(255, 30, 158, 0.16);
+      color: var(--pink-bright);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .notice {
+      background: rgba(255, 30, 158, 0.11);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #f4e8f8;
+      margin-bottom: 14px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pink) 0%, #c8127a 100%);
+      color: #fff;
+      border-color: var(--pink);
+      box-shadow: 0 0 14px var(--pink-glow);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 34px 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .catalog-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: rgba(255, 30, 158, 0.22);
+      color: #fff;
+      border-color: var(--pink);
+      box-shadow: 0 0 10px rgba(255, 30, 158, 0.25);
+    }
+
+    .info-channel-btn {
+      background: linear-gradient(135deg, rgba(255, 30, 158, 0.18), rgba(255, 119, 200, 0.08));
+      color: #fff;
+      border: 1px solid var(--pink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 30, 158, 0.2);
+      transition: 0.15s ease;
+    }
+
+    .info-channel-btn:hover {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, #16111f 0%, #0f0c15 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--pink);
+      box-shadow: 0 6px 20px rgba(255, 30, 158, 0.2);
+    }
+
+    .card.out-of-stock {
+      opacity: 0.62;
+    }
+
+    .img-box {
+      position: relative;
+      background: radial-gradient(circle at center, #2c132d 0%, #140f1d 100%);
+      border: 1px solid #381c3b;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink-glow);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .tag.sold {
+      background: #3a3142;
+      box-shadow: none;
+      color: #d6cadd;
+    }
+
+    .tag.low {
+      background: #c2185b;
+    }
+
+    .meta {
+      font-size: 11px;
+      color: var(--pink-bright);
+      background: rgba(255, 30, 158, 0.13);
+      border: 1px solid rgba(255, 30, 158, 0.32);
+      border-radius: 7px;
+      padding: 3px 7px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .brand-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .flavor {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fff;
+      margin: 2px 0 10px;
+      min-height: 35px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .price {
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--pink-bright);
+    }
+
+    .add-btn {
+      background: rgba(255, 30, 158, 0.16);
+      color: var(--pink-bright);
+      border: 1px solid var(--pink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .add-btn:hover {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .add-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--border);
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 30, 158, 0.18);
+      border: 1px solid var(--pink);
+      border-radius: 10px;
+      padding: 3px 6px;
+    }
+
+    .qty-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 1px 5px;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 14px;
+      text-align: center;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .profile-panel {
+      max-width: 720px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    select {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--pink-bright) 50%),
+                        linear-gradient(135deg, var(--pink-bright) 50%, transparent 50%);
+      background-position: calc(100% - 16px) calc(50% - 2px), calc(100% - 11px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 32px;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 30, 158, 0.14);
+    }
+
+    .input-with-clear {
+      position: relative;
+    }
+
+    .input-with-clear input {
+      padding-right: 34px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: var(--ok);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink) 0%, #b50e6e 100%);
+      box-shadow: 0 0 14px var(--pink-glow);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .link-btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255, 30, 158, 0.16);
+      border: 1px solid var(--pink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Просмотр корзины перед оформлением */
+    .cart-drawer {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 118px;
+      max-width: 1148px;
+      margin: 0 auto;
+      background: #140f1b;
+      border: 1px solid var(--pink);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), 0 0 18px var(--pink-glow);
+      border-radius: 16px;
+      padding: 14px 16px;
+      z-index: 25;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .cart-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cart-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+
+    .cart-line:last-child { border-bottom: none; }
+
+    .mini-btn {
+      background: rgba(255, 30, 158, 0.14);
+      color: var(--pink-bright);
+      border: 1px solid rgba(255, 30, 158, 0.4);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      background: rgba(255, 92, 138, 0.12);
+      border-color: rgba(255, 92, 138, 0.45);
+      color: var(--danger);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-tag-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .quick-tag-btn:hover {
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    /* Нижняя панель корзины */
+    .cart-bar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      max-width: 1148px;
+      margin: 0 auto;
+      background: #15101c;
+      border: 1px solid var(--pink);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), 0 0 18px var(--pink-glow);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .delivery-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .delivery-pill {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .delivery-pill.active {
+      background: rgba(255, 30, 158, 0.22);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .cart-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cart-sum {
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--pink-bright);
+    }
+
+    .cart-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cart-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-cart-btn {
+      background: rgba(255, 30, 158, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 30, 158, 0.5);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .checkout-btn {
+      background: linear-gradient(135deg, var(--pink) 0%, #c8127a 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--pink-glow);
+    }
+
+    .checkout-btn.empty {
+      opacity: 0.5;
+      box-shadow: none;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 8, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #1b1426 0%, #110d18 100%);
+      border: 1px solid var(--pink);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px var(--pink-glow);
+      border-radius: 18px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .confirm-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .info-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #e9d9f0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .info-list li {
+      margin-bottom: 6px;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions .secondary-btn,
+    .modal-actions .primary-btn {
+      margin-top: 0;
+      flex: 1;
+    }
+
+    /* Плашка благодарности после отправки */
+    .thanks-toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      top: 20px;
+      max-width: 460px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #24132d 0%, #140d1b 100%);
+      border: 1px solid var(--pink);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 24px var(--pink-glow);
+      border-radius: 18px;
+      padding: 16px 18px;
+      z-index: 50;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .thanks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .thanks-badge {
+      background: rgba(255, 30, 158, 0.22);
+      border: 1px solid var(--pink);
+      color: var(--pink-bright);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .thanks-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .thanks-text {
+      font-size: 13px;
+      color: #ebdcf2;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    .order-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .order-item:last-child { border-bottom: none; }
+
+    .order-item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .order-btns {
+      display: flex;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand-left">
+        <div class="logo-badge" id="brand-logo">SP</div>
+        <div>
+          <div class="brand-title">SMOKEY PANDA</div>
+          <div class="brand-sub" id="city-label">Витрина · Город не указан</div>
+        </div>
+      </div>
+      <div class="badge-18">18+</div>
+    </div>
+
+    <div class="notice" id="welcome-box">
+      Добро пожаловать в Smokey Panda! Выбирайте вкусы, собирайте корзину и оформляйте заказ — статус придёт в Telegram.
+    </div>
+
+    <div class="controls-row">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Витрина (17)</button>
+        <button class="tab-btn" id="tab-orders" onclick="switchTab('orders')">Мои заказы</button>
+        <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">Профиль</button>
+      </div>
+      <div class="search-box" id="search-wrapper">
+        <input type="text" id="search-input" placeholder="Поиск вкуса (например, Strawberry, Ice)..." oninput="renderCatalog()" />
+        <button class="clear-search hidden" id="clear-search-btn" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+
+    <div class="catalog-subbar" id="catalog-subbar">
+      <div class="filter-chips" id="filter-chips">
+        <button class="chip-btn active" data-cat="all" onclick="setCategory('all')">Все (17)</button>
+        <button class="chip-btn" data-cat="ice" onclick="setCategory('ice')">Холодок / Ice</button>
+        <button class="chip-btn" data-cat="fruit" onclick="setCategory('fruit')">Ягоды и фрукты</button>
+        <button class="chip-btn" data-cat="drink" onclick="setCategory('drink')">Напитки и мята</button>
+      </div>
+      <button type="button" class="info-channel-btn" onclick="openChannelModal()">
+        Telegram-канал и инфо
+      </button>
+    </div>
+
+    <!-- Витрина -->
+    <div id="view-catalog" class="grid"></div>
+
+    <!-- Мои заказы -->
+    <div id="view-orders" class="panel hidden">
+      <div class="panel-head">
+        <h3 style="margin: 0;">Мои заказы</h3>
+        <button type="button" class="mini-btn danger hidden" id="clear-orders-btn" onclick="clearAllOrders()">
+          Очистить историю
+        </button>
+      </div>
+      <div id="orders-list">Пока заказов нет.</div>
+    </div>
+
+    <!-- Профиль, получение и комментарий -->
+    <div id="view-profile" class="panel profile-panel hidden">
+      <h3 style="margin-top: 0;">Профиль и получение заказа</h3>
+
+      <div class="profile-grid">
+        <div>
+          <label for="inp-name">Имя</label>
+          <input type="text" id="inp-name" placeholder="Например, Карим" />
+        </div>
+        <div>
+          <label for="inp-city">Город</label>
+          <input type="text" id="inp-city" placeholder="Например, Zeitz" />
+        </div>
+      </div>
+
+      <label for="sel-delivery">Способ получения</label>
+      <select id="sel-delivery" onchange="onProfileDeliveryChange()">
+        <option value="Встреча / Самовывоз">Встреча / Самовывоз</option>
+        <option value="Доставка">Доставка</option>
+      </select>
+      <div class="field-hint" id="delivery-hint">
+        При самовывозе или встрече удобно указать желаемое время.
+      </div>
+
+      <label for="inp-comment">Комментарий по умолчанию</label>
+      <div class="input-with-clear">
+        <input type="text" id="inp-comment" placeholder="Район, адрес или удобное время..." oninput="syncCommentFromProfile()" />
+        <button type="button" class="clear-search" id="clear-profile-comment" onclick="clearComment()" title="Очистить">✕</button>
+      </div>
+      <div class="quick-tags">
+        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Сегодня вечером')">Сегодня вечером</button>
+        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Завтра днём')">Завтра днём</button>
+        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Напишу время в ЛС')">Напишу время в ЛС</button>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk-age" />
+        <label for="chk-age" style="margin: 0;">Подтверждаю, что мне исполнилось 18 лет (18+)</label>
+      </div>
+
+      <div class="save-status" id="profile-save-status"></div>
+      <button class="primary-btn" onclick="saveProfile()">Сохранить настройки</button>
+    </div>
+  </div>
+
+  <!-- Просмотр состава корзины перед отправкой -->
+  <div id="cart-drawer" class="cart-drawer hidden">
+    <div class="cart-drawer-header">
+      <strong>Состав корзины</strong>
+      <div style="display: flex; gap: 6px;">
+        <button class="mini-btn" onclick="clearCart()">Очистить</button>
+        <button class="mini-btn" onclick="toggleCartDrawer()">Свернуть</button>
+      </div>
+    </div>
+    <div id="cart-items-list">Корзина пуста</div>
+
+    <label for="quick-comment" style="margin-top: 12px;">Комментарий к заказу</label>
+    <div class="input-with-clear">
+      <input type="text" id="quick-comment" placeholder="Например, сегодня в 18:00..." oninput="syncCommentFromDrawer()" />
+      <button type="button" class="clear-search" onclick="clearComment()" title="Очистить">✕</button>
+    </div>
+    <div class="quick-tags">
+      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Сегодня вечером')">Сегодня вечером</button>
+      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Завтра днём')">Завтра днём</button>
+      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Напишу время в ЛС')">Напишу время в ЛС</button>
+    </div>
+  </div>
+
+  <!-- Нижняя панель корзины -->
+  <div class="cart-bar">
+    <div class="delivery-pills">
+      <button type="button" class="delivery-pill active" id="pill-pickup" onclick="setDeliveryMethod('Встреча / Самовывоз')">
+        Встреча / Самовывоз
+      </button>
+      <button type="button" class="delivery-pill" id="pill-delivery" onclick="setDeliveryMethod('Доставка')">
+        Доставка
+      </button>
+    </div>
+
+    <div class="cart-bottom-row">
+      <div>
+        <div class="cart-sum" id="cart-total">0,00 €</div>
+        <div class="cart-sub" id="cart-count">Корзина пуста</div>
+      </div>
+      <div class="cart-actions">
+        <button class="toggle-cart-btn" id="toggle-cart-btn" onclick="toggleCartDrawer()">Состав</button>
+        <button class="checkout-btn empty" id="web-checkout-btn" onclick="openConfirmModal()">Оформить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно информации о Telegram-канале -->
+  <div id="channel-modal" class="modal-backdrop hidden" onclick="closeChannelModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="modal-title">SMOKEY PANDA · Информация</h3>
+      <div class="confirm-box">
+        <div style="font-weight: 800; color: var(--pink-bright); margin-bottom: 6px;">Наш Telegram-канал</div>
+        <div style="color: #e9d9f0;">
+          Новые поступления вкусов, актуальное наличие, анонсы и быстрая связь по заказам публикуются в нашем Telegram-канале.
+        </div>
+        <ul class="info-list">
+          <li><strong>Оформление:</strong> выбираете вкусы в витрине, указываете способ получения и подтверждаете заказ.</li>
+          <li><strong>Связь и статус:</strong> после отправки заказ попадает в бота, статус и детали согласуем в Telegram.</li>
+          <li><strong>Возрастное ограничение:</strong> сервис доступен строго для лиц старше 18 лет (18+).</li>
+        </ul>
+      </div>
+      <a id="channel-link-btn" class="link-btn" href="https://t.me/+ULYYOP2kEOUxOTcy" target="_blank" rel="noopener noreferrer">
+        Перейти в Telegram-канал
+      </a>
+      <button type="button" class="secondary-btn" style="margin-top: 8px;" onclick="closeChannelModal()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения заказа -->
+  <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="modal-title">Подтверждение заказа</h3>
+      <div class="confirm-box" id="confirm-details"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" onclick="closeConfirmModal()">Назад</button>
+        <button type="button" class="primary-btn" onclick="submitConfirmedOrder()">Отправить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающая плашка благодарности за заказ -->
+  <div id="thanks-toast" class="thanks-toast hidden">
+    <div class="thanks-header">
+      <span class="thanks-badge" id="thanks-order-id">ЗАКАЗ #0000</span>
+      <button type="button" class="mini-btn" onclick="hideThanksToast()">Закрыть</button>
+    </div>
+    <div class="thanks-title">Спасибо за заказ!</div>
+    <div class="thanks-text" id="thanks-details">
+      Заказ передан в обработку. Детали и статус скоро появятся в Telegram.
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#07060a");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#07060a");
+    }
+
+    const CHANNEL_URL = "https://t.me/+ULYYOP2kEOUxOTcy";
+
+    function hapticImpact(style = "light") {
+      try { tg?.HapticFeedback?.impactOccurred(style); } catch (_) {}
+    }
+
+    function hapticSelect() {
+      try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+    }
+
+    function hapticNotify(type = "success") {
+      try { tg?.HapticFeedback?.notificationOccurred(type); } catch (_) {}
+    }
+
+    function showNotice(msg) {
+      if (tg && tg.showAlert) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    const BRAND_LOGO_URL = "";
+    let activeCategory = "all";
+    let pendingOrder = null;
+    let thanksTimer = null;
+    let saveStatusTimer = null;
+
+    function initChannelLink() {
+      const linkEl = document.getElementById("channel-link-btn");
+      if (linkEl) {
+        linkEl.href = CHANNEL_URL;
+        linkEl.onclick = function(e) {
+          if (tg && tg.openLink && CHANNEL_URL.startsWith("https://t.me/")) {
+            e.preventDefault();
+            tg.openLink(CHANNEL_URL);
+          }
+        };
+      }
+    }
+
+    function openChannelModal() {
+      hapticSelect();
+      document.getElementById("channel-modal").classList.remove("hidden");
+    }
+
+    function closeChannelModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      hapticSelect();
+      document.getElementById("channel-modal").classList.add("hidden");
+    }
+
+    function makeBottleSvg(flavorName, c1 = "#ff1e9e", c2 = "#ff77c8") {
+      const safe = flavorName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#120d1a" stop-opacity="0.95"/>
+          </linearGradient>
+          <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${c2}"/>
+            <stop offset="100%" stop-color="${c1}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="260" fill="url(#g)"/>
+        <circle cx="200" cy="128" r="88" fill="none" stroke="${c1}" stroke-width="2.5" opacity="0.55"/>
+        <rect x="188" y="34" width="24" height="24" rx="5" fill="#261c33" stroke="${c2}" stroke-width="1.5"/>
+        <rect x="176" y="56" width="48" height="22" rx="6" fill="url(#cap)"/>
+        <rect x="166" y="78" width="68" height="128" rx="14" fill="#171122" stroke="${c1}" stroke-width="2.5"/>
+        <rect x="173" y="96" width="54" height="92" rx="8" fill="${c1}" fill-opacity="0.16"/>
+        <text x="200" y="132" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="11" font-weight="900" letter-spacing="1">SMOKEY</text>
+        <text x="200" y="146" text-anchor="middle" fill="${c2}" font-family="Arial, sans-serif" font-size="11" font-weight="900" letter-spacing="1">PANDA</text>
+        <text x="200" y="168" text-anchor="middle" fill="#e6d8ee" font-family="Arial, sans-serif" font-size="9" font-weight="700">30 ML</text>
+        <text x="200" y="236" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700">${safe}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const PRODUCTS = [
+      { id: 1,  brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry",        cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 10, img: makeBottleSvg("Blueberry Sour Raspberry", "#d91eff", "#ff77c8") },
+      { id: 2,  brand: "ELFLIQ", flavor: "Blue Razz Lemonade",              cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 8,  img: makeBottleSvg("Blue Razz Lemonade", "#ff1e9e", "#ff85cf") },
+      { id: 3,  brand: "ELFLIQ", flavor: "Watermelon",                      cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 6,  img: makeBottleSvg("Watermelon", "#ff2a7a", "#ff82b2") },
+      { id: 4,  brand: "ELFLIQ", flavor: "Peach Ice",                       cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 7,  img: makeBottleSvg("Peach Ice", "#ff4d94", "#ff9ec4") },
+      { id: 5,  brand: "ELFLIQ", flavor: "Kiwi Passion Fruit Guava",        cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ТОП",     stock: 5,  img: makeBottleSvg("Kiwi Passion Fruit Guava", "#e6199b", "#ff75cd") },
+      { id: 6,  brand: "ELFLIQ", flavor: "Strawberry Raspberry Cherry Ice", cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 9,  img: makeBottleSvg("Strawberry Raspberry Cherry Ice", "#ff1e8a", "#ff7ab8") },
+      { id: 7,  brand: "ELFLIQ", flavor: "Apple Peach",                     cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 4,  img: makeBottleSvg("Apple Peach", "#f0249c", "#ff82cc") },
+      { id: 8,  brand: "ELFLIQ", flavor: "Strawberry Ice",                  cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 10, img: makeBottleSvg("Strawberry Ice", "#ff1e9e", "#ff77c8") },
+      { id: 9,  brand: "ELFLIQ", flavor: "Pink Lemonade",                   cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 6,  img: makeBottleSvg("Pink Lemonade", "#ff33aa", "#ff94d2") },
+      { id: 10, brand: "ELFLIQ", flavor: "Grape",                           cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "СКОРО",   stock: 0,  img: makeBottleSvg("Grape", "#9c27b0", "#ce93d8") },
+      { id: 11, brand: "ELFLIQ", flavor: "Sour Apple",                      cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 5,  img: makeBottleSvg("Sour Apple", "#e01e90", "#ff70c4") },
+      { id: 12, brand: "ELFLIQ", flavor: "Cherry Cola",                     cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "НОВИНКА", stock: 2,  img: makeBottleSvg("Cherry Cola", "#d81b60", "#f48fb1") },
+      { id: 13, brand: "ELFLIQ", flavor: "Spearmint",                       cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "FRESH",   stock: 6,  img: makeBottleSvg("Spearmint", "#ec407a", "#f8bbd0") },
+      { id: 14, brand: "ELFLIQ", flavor: "Strawberry Kiwi",                 cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 7,  img: makeBottleSvg("Strawberry Kiwi", "#ff1e9e", "#ff77c8") },
+      { id: 15, brand: "ELFLIQ", flavor: "Strawberry Banana",               cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 5,  img: makeBottleSvg("Strawberry Banana", "#f52798", "#ff85c8") },
+      { id: 16, brand: "ELFLIQ", flavor: "ElfBull Ice",                     cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ENERGY",  stock: 4,  img: makeBottleSvg("ElfBull Ice", "#ff1788", "#ff6eb4") },
+      { id: 17, brand: "ELFLIQ", flavor: "Pineapple Ice",                   cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 6,  img: makeBottleSvg("Pineapple Ice", "#ff2ea6", "#ff8ad0") }
+    ];
+
+    const state = {
+      cart: {},
+      profile: JSON.parse(localStorage.getItem("tma_profile") || "null") || {
+        name: tg?.initDataUnsafe?.user?.first_name || "",
+        city: "",
+        delivery: "Встреча / Самовывоз",
+        comment: "",
+        age18: false
+      },
+      orders: JSON.parse(localStorage.getItem("tma_orders") || "[]")
+    };
+
+    function formatEur(val) {
+      return val.toFixed(2).replace(".", ",") + " €";
+    }
+
+    function applyBrandLogo() {
+      const logoEl = document.getElementById("brand-logo");
+      if (BRAND_LOGO_URL) {
+        logoEl.innerHTML = `<img src="${BRAND_LOGO_URL}" alt="Smokey Panda" />`;
+      } else {
+        logoEl.innerText = "SP";
+      }
+    }
+
+    function updateDeliveryHint(delivery) {
+      const hintEl = document.getElementById("delivery-hint");
+      if (!hintEl) return;
+      hintEl.innerText = delivery === "Доставка"
+        ? "При доставке укажите в комментарии район, адрес или ориентир."
+        : "При самовывозе или встрече удобно указать желаемое время.";
+    }
+
+    function applyProfileUI() {
+      const delivery = state.profile.delivery || "Встреча / Самовывоз";
+      document.getElementById("inp-name").value = state.profile.name || "";
+      document.getElementById("inp-city").value = state.profile.city || "";
+      document.getElementById("sel-delivery").value = delivery;
+      document.getElementById("inp-comment").value = state.profile.comment || "";
+      document.getElementById("quick-comment").value = state.profile.comment || "";
+      document.getElementById("chk-age").checked = Boolean(state.profile.age18);
+
+      document.getElementById("pill-pickup").classList.toggle("active", delivery === "Встреча / Самовывоз");
+      document.getElementById("pill-delivery").classList.toggle("active", delivery === "Доставка");
+
+      updateDeliveryHint(delivery);
+
+      const cityPart = state.profile.city ? state.profile.city : "Город не указан";
+      document.getElementById("city-label").innerText = `Витрина · ${cityPart} · ${delivery}`;
+
+      const namePart = state.profile.name ? `${state.profile.name}, добро пожаловать в Smokey Panda!` : "Добро пожаловать в Smokey Panda!";
+      document.getElementById("welcome-box").innerText =
+        `${namePart} Выбирайте вкусы, собирайте корзину и оформляйте заказ — статус придёт в Telegram.`;
+    }
+
+    function onProfileDeliveryChange() {
+      const nextDeliv = document.getElementById("sel-delivery").value;
+      updateDeliveryHint(nextDeliv);
+    }
+
+    function setDeliveryMethod(method) {
+      hapticSelect();
+      state.profile.delivery = method;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+      applyProfileUI();
+    }
+
+    function showSaveStatus(text) {
+      const el = document.getElementById("profile-save-status");
+      el.innerText = text;
+      if (saveStatusTimer) clearTimeout(saveStatusTimer);
+      saveStatusTimer = setTimeout(() => {
+        el.innerText = "";
+      }, 3000);
+    }
+
+    function saveProfile() {
+      state.profile = {
+        name: document.getElementById("inp-name").value.trim(),
+        city: document.getElementById("inp-city").value.trim(),
+        delivery: document.getElementById("sel-delivery").value,
+        comment: document.getElementById("inp-comment").value.trim(),
+        age18: document.getElementById("chk-age").checked
+      };
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+      applyProfileUI();
+      hapticNotify("success");
+      showSaveStatus("Настройки сохранены ✓");
+    }
+
+    function syncCommentValue(val) {
+      state.profile.comment = val;
+      document.getElementById("inp-comment").value = val;
+      document.getElementById("quick-comment").value = val;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+    }
+
+    function syncCommentFromProfile() {
+      syncCommentValue(document.getElementById("inp-comment").value);
+    }
+
+    function syncCommentFromDrawer() {
+      syncCommentValue(document.getElementById("quick-comment").value);
+    }
+
+    function setCommentPreset(presetText) {
+      hapticSelect();
+      syncCommentValue(presetText);
+    }
+
+    function clearComment() {
+      hapticSelect();
+      syncCommentValue("");
+    }
+
+    function setCategory(cat) {
+      hapticSelect();
+      activeCategory = cat;
+      document.querySelectorAll(".chip-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cat === cat);
+      });
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById("search-input");
+      inp.value = "";
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const box = document.getElementById("view-catalog");
+      const rawQuery = document.getElementById("search-input")?.value || "";
+      const query = rawQuery.trim().toLowerCase();
+
+      document.getElementById("clear-search-btn").classList.toggle("hidden", !rawQuery.length);
+
+      const filtered = PRODUCTS.filter((p) => {
+        const matchesCat = activeCategory === "all" || p.cat === activeCategory;
+        const matchesQuery = p.flavor.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="panel" style="grid-column: 1 / -1;">Вкус не найден. Попробуйте другой фильтр или запрос.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((p) => {
+        const qty = state.cart[p.id] || 0;
+        const inStock = p.stock > 0;
+
+        let badgeHtml = "";
+        if (!inStock) {
+          badgeHtml = `<span class="tag sold">НЕТ В НАЛИЧИИ</span>`;
+        } else if (p.stock <= 2) {
+          badgeHtml = `<span class="tag low">ОСТАЛОСЬ ${p.stock} ШТ.</span>`;
+        } else if (p.badge) {
+          badgeHtml = `<span class="tag">${p.badge}</span>`;
+        }
+
+        let actionHtml = "";
+        if (!inStock) {
+          actionHtml = `<button class="add-btn" disabled>Закончился</button>`;
+        } else if (qty > 0) {
+          const maxReached = qty >= p.stock ? "disabled" : "";
+          actionHtml = `
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+              <span class="qty-val">${qty}</span>
+              <button class="qty-btn" onclick="changeQty(${p.id}, 1)" ${maxReached}>+</button>
+            </div>
+          `;
+        } else {
+          actionHtml = `<button class="add-btn" onclick="changeQty(${p.id}, 1)">+ Купить</button>`;
+        }
+
+        return `
+          <div class="card ${inStock ? "" : "out-of-stock"}">
+            <div>
+              <div class="img-box">
+                ${badgeHtml}
+                <img src="${p.img}" alt="${p.flavor}" />
+              </div>
+              <span class="meta">${p.meta}</span>
+              <div class="brand-label">${p.brand}</div>
+              <div class="flavor">${p.flavor}</div>
+            </div>
+            <div class="card-footer">
+              <span class="price">${formatEur(p.price)}</span>
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeQty(id, delta) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+
+      const current = state.cart[id] || 0;
+      const next = Math.min(prod.stock, current + delta);
+
+      if (next <= 0) {
+        delete state.cart[id];
+      } else {
+        state.cart[id] = next;
+      }
+
+      hapticImpact("light");
+      renderCatalog();
+      renderCart();
+    }
+
+    function clearCart() {
+      hapticImpact("medium");
+      state.cart = {};
+      renderCatalog();
+      renderCart();
+    }
+
+    function toggleCartDrawer() {
+      hapticSelect();
+      document.getElementById("cart-drawer").classList.toggle("hidden");
+    }
+
+    function syncTelegramMainButton(totalQty, totalSum) {
+      if (!tg || !tg.MainButton) return;
+      if (totalQty > 0) {
+        tg.MainButton.setText(`Оформить заказ · ${formatEur(totalSum)}`);
+        tg.MainButton.color = "#ff1e9e";
+        tg.MainButton.textColor = "#ffffff";
+        tg.MainButton.show();
+      } else {
+        tg.MainButton.hide();
+      }
+    }
+
+    function renderCart() {
+      let totalQty = 0;
+      let totalSum = 0;
+      const lines = [];
+
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const prod = PRODUCTS.find((p) => p.id === Number(id));
+        if (prod && qty > 0) {
+          totalQty += qty;
+          const lineSum = prod.price * qty;
+          totalSum += lineSum;
+          const maxReached = qty >= prod.stock ? "disabled" : "";
+          lines.push(`
+            <div class="cart-line">
+              <div>
+                <strong>${prod.flavor}</strong>
+                <div style="color: var(--muted); font-size: 11px;">${formatEur(prod.price)} за шт.</div>
+              </div>
+              <div class="qty-control">
+                <button class="qty-btn" onclick="changeQty(${prod.id}, -1)">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" onclick="changeQty(${prod.id}, 1)" ${maxReached}>+</button>
+              </div>
+              <div style="font-weight: 800; color: var(--pink-bright);">${formatEur(lineSum)}</div>
+            </div>
+          `);
+        }
+      }
+
+      document.getElementById("cart-total").innerText = formatEur(totalSum);
+      document.getElementById("cart-count").innerText =
+        totalQty > 0 ? `Позиций в корзине: ${totalQty}` : "Корзина пуста";
+
+      const checkoutBtn = document.getElementById("web-checkout-btn");
+      checkoutBtn.classList.toggle("empty", totalQty === 0);
+
+      const listEl = document.getElementById("cart-items-list");
+      listEl.innerHTML = lines.length ? lines.join("") : `<div style="color: var(--muted); padding: 6px 0;">Корзина пуста</div>`;
+
+      syncTelegramMainButton(totalQty, totalSum);
+    }
+
+    function repeatOrder(orderIndex) {
+      const ord = state.orders[orderIndex];
+      if (!ord || !Array.isArray(ord.rawItems)) {
+        showNotice("Этот заказ нельзя повторить автоматически.");
+        return;
+      }
+
+      state.cart = {};
+      let addedCount = 0;
+
+      ord.rawItems.forEach((item) => {
+        const prod = PRODUCTS.find((p) => p.id === item.id);
+        if (prod && prod.stock > 0) {
+          state.cart[prod.id] = Math.min(prod.stock, item.qty);
+          addedCount++;
+        }
+      });
+
+      if (!addedCount) {
+        hapticNotify("warning");
+        showNotice("К сожалению, вкусов из этого заказа сейчас нет в наличии.");
+        return;
+      }
+
+      hapticNotify("success");
+      renderCatalog();
+      renderCart();
+      switchTab("catalog");
+      document.getElementById("cart-drawer").classList.remove("hidden");
+    }
+
+    function deleteOrder(orderIndex) {
+      if (orderIndex < 0 || orderIndex >= state.orders.length) return;
+      hapticImpact("medium");
+      state.orders.splice(orderIndex, 1);
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      renderOrders();
+    }
+
+    function clearAllOrders() {
+      if (!state.orders.length) return;
+      hapticImpact("medium");
+      state.orders = [];
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("orders-list");
+      const clearBtn = document.getElementById("clear-orders-btn");
+
+      clearBtn.classList.toggle("hidden", state.orders.length === 0);
+
+      if (!state.orders.length) {
+        box.innerHTML = "Пока заказов нет.";
+        return;
+      }
+      box.innerHTML = state.orders.map((o, idx) => `
+        <div class="order-item">
+          <div><strong>Заказ #${o.id}</strong> · ${o.date} · <span>${o.delivery || "Встреча / Самовывоз"}</span></div>
+          <div>${o.items.join(", ")}</div>
+          ${o.comment ? `<div style="color: var(--muted); font-size: 12px;">Комментарий: ${o.comment}</div>` : ""}
+          <div class="order-item-footer">
+            <span style="color: var(--pink-bright); font-weight: 700;">Итого: ${o.total}</span>
+            <div class="order-btns">
+              ${Array.isArray(o.rawItems) ? `<button class="mini-btn" onclick="repeatOrder(${idx})">Повторить заказ</button>` : ""}
+              <button class="mini-btn danger" onclick="deleteOrder(${idx})">Удалить</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      hapticSelect();
+      ["catalog", "orders", "profile"].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+      });
+      const isCatalog = tab === "catalog";
+      document.getElementById("search-wrapper").classList.toggle("hidden", !isCatalog);
+      document.getElementById("catalog-subbar").classList.toggle("hidden", !isCatalog);
+      if (tab === "orders") renderOrders();
+    }
+
+    function buildDraftOrder() {
+      const items = [];
+      const rawItems = [];
+      let totalSum = 0;
+
+      for (const [id, qty] of Object.entries(state.cart)) {
+        const prod = PRODUCTS.find((p) => p.id === Number(id));
+        if (prod && qty > 0) {
+          items.push(`${prod.brand} ${prod.flavor} x${qty}`);
+          rawItems.push({ id: prod.id, qty });
+          totalSum += prod.price * qty;
+        }
+      }
+
+      if (!items.length) {
+        return { error: "Корзина пуста. Добавьте товар." };
+      }
+
+      const delivery = (state.profile.delivery || "Встреча / Самовывоз").trim();
+      const comment = (document.getElementById("quick-comment")?.value || state.profile.comment || "").trim();
+
+      return {
+        order: {
+          id: Math.floor(1000 + Math.random() * 9000),
+          date: new Date().toLocaleString("ru-RU"),
+          customerName: state.profile.name || "Не указано",
+          city: state.profile.city || "Не указан",
+          delivery,
+          comment,
+          tgUser: tg?.initDataUnsafe?.user?.username || "нет username",
+          items,
+          rawItems,
+          total: formatEur(totalSum)
+        }
+      };
+    }
+
+    function openConfirmModal() {
+      if (!state.profile.age18) {
+        hapticNotify("warning");
+        showNotice("Подтвердите возраст 18+ во вкладке «Профиль».");
+        switchTab("profile");
+        return;
+      }
+
+      const { order, error } = buildDraftOrder();
+      if (error) {
+        hapticNotify("warning");
+        showNotice(error);
+        return;
+      }
+
+      pendingOrder = order;
+      hapticImpact("light");
+
+      const commentHtml = order.comment
+        ? `<div style="margin-top: 8px; color: var(--muted); font-size: 12px;">Комментарий: <span style="color: var(--text);">${order.comment}</span></div>`
+        : "";
+
+      document.getElementById("confirm-details").innerHTML = `
+        <div style="font-weight: 800; margin-bottom: 6px;">Состав (Заказ #${order.id}):</div>
+        <div>${order.items.map((line) => `• ${line}`).join("<br>")}</div>
+        <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
+          Получение: <strong style="color: var(--text);">${order.delivery}</strong>
+          ${order.city !== "Не указан" ? ` · <span style="color: var(--text);">${order.city}</span>` : ""}
+        </div>
+        ${commentHtml}
+        <div class="confirm-row">
+          <span>К оплате:</span>
+          <strong style="color: var(--pink-bright); font-size: 15px;">${order.total}</strong>
+        </div>
+      `;
+
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      hapticSelect();
+      pendingOrder = null;
+      document.getElementById("confirm-modal").classList.add("hidden");
+    }
+
+    function showThanksToast(order) {
+      const toast = document.getElementById("thanks-toast");
+      document.getElementById("thanks-order-id").innerText = `ЗАКАЗ #${order.id}`;
+      document.getElementById("thanks-details").innerText =
+        `Сумма ${order.total} · ${order.delivery}. Мы уже получили заказ и скоро свяжемся с вами в Telegram.`;
+      toast.classList.remove("hidden");
+
+      if (thanksTimer) clearTimeout(thanksTimer);
+      thanksTimer = setTimeout(() => {
+        hideThanksToast();
+      }, 6000);
+    }
+
+    function hideThanksToast() {
+      if (thanksTimer) {
+        clearTimeout(thanksTimer);
+        thanksTimer = null;
+      }
+      document.getElementById("thanks-toast").classList.add("hidden");
+    }
+
+    function submitConfirmedOrder() {
+      if (!pendingOrder) return;
+      const order = pendingOrder;
+      pendingOrder = null;
+
+      document.getElementById("confirm-modal").classList.add("hidden");
+      document.getElementById("cart-drawer").classList.add("hidden");
+
+      state.orders.unshift(order);
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      state.cart = {};
+      renderCatalog();
+      renderCart();
+      hapticNotify("success");
+      showThanksToast(order);
+
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify(order));
+      }
+    }
+
+    if (tg && tg.MainButton) {
+      tg.MainButton.onClick(openConfirmModal);
+    }
+
+    initChannelLink();
+    applyBrandLogo();
+    applyProfileUI();
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
