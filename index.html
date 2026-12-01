@@ -103,16 +103,35 @@
       gap: 8px;
     }
 
-    .tag-bracket {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    /* Кнопка канала в виде логотипа Telegram в стиле бренда */
+    .tg-brand-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 30, 158, 0.14);
       color: var(--pink-bright);
-      padding: 5px 9px;
-      border: 1px solid var(--line);
-      background: rgba(255, 30, 158, 0.08);
+      box-shadow: 0 0 12px var(--pink-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: 0.15s ease;
+    }
+
+    .tg-brand-btn:hover {
+      background: var(--pink);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .tg-brand-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      transform: translateX(-1px);
     }
 
     .badge-18 {
@@ -131,7 +150,7 @@
       display: grid;
       grid-template-columns: 1.2fr 0.9fr;
       gap: 16px;
-      align-items: stretch;
+      align-items: center;
       border: 1px solid var(--line);
       background: linear-gradient(135deg, #1b1024 0%, #0d0913 65%, #190d22 100%);
       padding: 18px;
@@ -152,15 +171,6 @@
       .hero-poster {
         grid-template-columns: 1fr;
       }
-    }
-
-    .hero-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
     }
 
     .hero-headline {
@@ -246,61 +256,21 @@
       cursor: pointer;
     }
 
-    /* Блок с пандой напротив заголовка */
-    .hero-panda-frame {
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(circle at center, rgba(255, 30, 158, 0.22) 0%, rgba(13, 9, 19, 0.94) 74%);
-      padding: 14px;
+    /* Панда без рамки и подписей */
+    .hero-panda-clean {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 230px;
       position: relative;
+      z-index: 1;
     }
 
-    .hero-panda-frame::before {
-      content: "[ MASCOT · SMOKEY PANDA ]";
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .hero-panda-visual {
-      width: 190px;
-      height: 190px;
-      border-radius: 18px;
-      border: 1.5px solid var(--line-strong);
-      box-shadow: 0 0 28px var(--pink-glow);
-      background: #0b0810;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 42px;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .hero-panda-visual img {
+    .hero-panda-clean img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .hero-panda-caption {
-      margin-top: 10px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--pink-bright);
+      max-width: 240px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 10px 24px rgba(255, 30, 158, 0.25));
     }
 
     .section-bar {
@@ -1113,14 +1083,17 @@
         </div>
       </div>
       <div class="nav-right">
-        <button type="button" class="tag-bracket" onclick="openChannelModal()">[ КАНАЛ ]</button>
+        <button type="button" class="tg-brand-btn" onclick="openChannelModal()" aria-label="Telegram-канал" title="Telegram-канал">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.4 4.1c.3-.1.6 0 .8.2.2.2.3.5.2.8l-3.1 14.7c-.1.4-.4.7-.8.8-.2 0-.4 0-.6-.1l-4.5-3.3-2.2 2.1c-.2.2-.5.3-.8.3-.2 0-.3 0-.5-.1-.4-.2-.6-.6-.6-1v-3.5l8.8-8c.2-.2.2-.5 0-.7-.2-.2-.5-.2-.7 0l-10.9 6.9-4.3-1.4c-.4-.1-.7-.5-.7-.9 0-.4.2-.8.6-1L21.4 4.1z"/>
+          </svg>
+        </button>
         <div class="badge-18">18+</div>
       </div>
     </header>
 
     <section class="hero-poster" id="hero-section">
       <div>
-        <div class="hero-kicker">[ SERIES: ELFLIQ 01 · SMOKEY PANDA ARCHIVE ]</div>
         <h1 class="hero-headline">SMOKEY<br /><span>PANDA™</span></h1>
         <p class="hero-desc" id="welcome-box">
           Добро пожаловать в Smokey Panda. Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».
@@ -1141,10 +1114,7 @@
         </div>
       </div>
 
-      <div class="hero-panda-frame">
-        <div class="hero-panda-visual" id="hero-panda-box">SP</div>
-        <div class="hero-panda-caption">SMOKEY PANDA · DROP 01</div>
-      </div>
+      <div class="hero-panda-clean" id="hero-panda-box"></div>
     </section>
 
     <div class="section-bar" id="catalog-section-bar">
@@ -1332,7 +1302,6 @@
     const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const TARGET_CHAT_ID = -5368769949;
 
-    // Вместо SP в шапке — logo.png; напротив заголовка — panda.png
     const HEADER_LOGO_URL = "./logo.png";
     const HERO_PANDA_URL = "./panda.png";
 
@@ -1436,7 +1405,7 @@
       { id: 7,  brand: "ELFLIQ", flavor: "Apple Peach",                     cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 4,  img: makeBottleSvg("Apple Peach", "#f0249c", "#ff82cc") },
       { id: 8,  brand: "ELFLIQ", flavor: "Strawberry Ice",                  cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 10, img: makeBottleSvg("Strawberry Ice", "#ff1e9e", "#ff77c8") },
       { id: 9,  brand: "ELFLIQ", flavor: "Pink Lemonade",                   cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 6,  img: makeBottleSvg("Pink Lemonade", "#ff33aa", "#ff94d2") },
-      { id: 10, brand: "ELFLIQ", flavor: "Grape",                           cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "СКОРО",   stock: 0,  img: makeBottleSvg("Grape", "#9c27b0", "#ce93d8") },
+      { id: 10, brand: "ELFLIQ", flavor: "Grape",                           cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ТОП",     stock: 5,  img: makeBottleSvg("Grape", "#ff1e9e", "#ff77c8") },
       { id: 11, brand: "ELFLIQ", flavor: "Sour Apple",                      cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 5,  img: makeBottleSvg("Sour Apple", "#e01e90", "#ff70c4") },
       { id: 12, brand: "ELFLIQ", flavor: "Cherry Cola",                     cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "НОВИНКА", stock: 2,  img: makeBottleSvg("Cherry Cola", "#d81b60", "#f48fb1") },
       { id: 13, brand: "ELFLIQ", flavor: "Spearmint",                       cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "FRESH",   stock: 6,  img: makeBottleSvg("Spearmint", "#ec407a", "#f8bbd0") },
@@ -1471,7 +1440,7 @@
       }
 
       if (heroPanda && HERO_PANDA_URL) {
-        heroPanda.innerHTML = `<img src="${escapeHtml(HERO_PANDA_URL)}" alt="Smokey Panda" onerror="this.remove(); document.getElementById('hero-panda-box').innerText='SP';" />`;
+        heroPanda.innerHTML = `<img src="${escapeHtml(HERO_PANDA_URL)}" alt="Smokey Panda" onerror="this.remove();" />`;
       }
     }
 
