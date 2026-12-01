@@ -446,20 +446,18 @@
       }
     }
 
-    /* 3D-обёртка карточки товара */
+    /* 3D-переворот карточки с единой высотой и без исчезновения сторон */
     .card-scene {
       perspective: 1100px;
-      height: 100%;
-      min-height: 356px;
+      height: 364px;
     }
 
     .card-3d {
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 356px;
       transform-style: preserve-3d;
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card-scene.is-flipped .card-3d {
@@ -467,7 +465,8 @@
     }
 
     .card-face {
-      position: relative;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       backface-visibility: hidden;
@@ -478,6 +477,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .card-face-front {
+      transform: rotateY(0deg);
+      z-index: 2;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -487,36 +492,47 @@
     }
 
     .card-face-back {
-      position: absolute;
-      inset: 0;
       transform: rotateY(180deg);
-      background: linear-gradient(180deg, #21112c 0%, #100918 100%);
+      z-index: 1;
+      background: linear-gradient(180deg, #22112e 0%, #100918 100%);
       border-color: var(--line-strong);
-      justify-content: space-between;
       gap: 8px;
     }
 
+    .card-scene.is-flipped .card-face-front {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card-scene.is-flipped .card-face-back {
+      z-index: 2;
+      pointer-events: auto;
+    }
+
     .card-scene.out-of-stock .card-face-front {
-      opacity: 0.62;
+      opacity: 0.65;
     }
 
     .card-top-content {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
+      min-height: 0;
     }
 
     .img-box {
       position: relative;
-      background: linear-gradient(155deg, #2b1028 0%, #140916 58%, #220b1e 100%);
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 30, 158, 0.24), transparent 68%),
+        linear-gradient(155deg, #260d24 0%, #120816 62%, #1d0a1c 100%);
       border: 1px solid rgba(255, 119, 200, 0.22);
       overflow: hidden;
-      height: 156px;
+      height: 154px;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
       flex-shrink: 0;
     }
 
@@ -525,47 +541,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    /* Слоты под изображения без контура флакона */
-    .img-slot-fallback {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      text-align: center;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(255, 30, 158, 0.28), transparent 65%),
-        linear-gradient(160deg, #260d24 0%, #110814 100%);
-    }
-
-    .img-slot-brand {
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--pink-bright);
-      margin-bottom: 4px;
-    }
-
-    .img-slot-title {
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #fff;
-      text-transform: uppercase;
-      max-width: 150px;
-    }
-
-    .img-slot-sub {
-      margin-top: 5px;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      text-transform: uppercase;
     }
 
     .tag {
@@ -598,6 +573,7 @@
       justify-content: space-between;
       gap: 6px;
       margin-bottom: 3px;
+      flex-shrink: 0;
     }
 
     .brand-label {
@@ -610,9 +586,9 @@
     }
 
     .info-flip-btn {
-      background: rgba(255, 30, 158, 0.12);
+      background: rgba(255, 30, 158, 0.14);
       color: var(--pink-bright);
-      border: 1px solid rgba(255, 119, 200, 0.36);
+      border: 1px solid rgba(255, 119, 200, 0.4);
       padding: 3px 7px;
       font-size: 10px;
       font-weight: 800;
@@ -635,7 +611,7 @@
       line-height: 1.25;
       color: #fff;
       text-transform: uppercase;
-      margin: 2px 0 6px;
+      margin: 2px 0 4px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -648,9 +624,12 @@
       color: var(--pink-bright);
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 8px;
-      display: block;
       margin-top: auto;
+      margin-bottom: 6px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-footer {
@@ -754,7 +733,7 @@
     }
 
     .back-close-btn {
-      background: rgba(255, 30, 158, 0.18);
+      background: rgba(255, 30, 158, 0.2);
       color: #fff;
       border: 1px solid var(--line-strong);
       padding: 4px 8px;
@@ -772,8 +751,9 @@
 
     .back-body {
       flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      padding-right: 2px;
+      padding-right: 3px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -791,7 +771,7 @@
       grid-template-columns: 1fr;
       gap: 4px;
       font-size: 10.5px;
-      background: rgba(11, 7, 16, 0.65);
+      background: rgba(11, 7, 16, 0.72);
       border: 1px solid rgba(255, 119, 200, 0.18);
       padding: 7px 8px;
     }
@@ -1540,7 +1520,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function hapticImpact(style = "light") {
@@ -1612,27 +1593,22 @@
       document.getElementById("catalog-section-bar")?.scrollIntoView({ behavior: "smooth" });
     }
 
-    function renderImageSlotHtml(prod) {
-      const hasPhoto = Boolean(prod.img && !String(prod.img).startsWith("data:image/svg+xml"));
-      const fallbackHtml = `
-        <div class="img-slot-fallback">
-          <span class="img-slot-brand">SMOKEY PANDA · 30 МЛ</span>
-          <span class="img-slot-title">${escapeHtml(prod.flavor)}</span>
-          <span class="img-slot-sub">СЛОТ ПОСТЕРА</span>
-        </div>
-      `;
-
-      if (!hasPhoto) {
-        return fallbackHtml;
-      }
-
-      return `
-        <img
-          src="${escapeHtml(prod.img)}"
-          alt="${escapeHtml(prod.flavor)}"
-          onerror="this.insertAdjacentHTML('afterend', \`${fallbackHtml.replace(/`/g, "\\`")}\`); this.remove();"
-        />
-      `;
+    function makeSlotSvg(flavorName) {
+      const safe = escapeHtml(flavorName);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ff1e9e" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#0e0713" stop-opacity="0.98"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="260" fill="url(#glow)"/>
+        <rect x="18" y="18" width="364" height="224" fill="none" stroke="#ff77c8" stroke-opacity="0.28" stroke-width="1.2"/>
+        <text x="200" y="96" text-anchor="middle" fill="#ff77c8" font-family="Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="3">SMOKEY PANDA</text>
+        <text x="200" y="134" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="19" font-weight="900">${safe}</text>
+        <text x="200" y="168" text-anchor="middle" fill="#b7a2c2" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">50 МГ · 30 МЛ</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     const PRODUCTS = [
@@ -1896,17 +1872,22 @@
 
     function resetFlips() {
       flippedCardIds.clear();
+      document.querySelectorAll(".card-scene.is-flipped").forEach((el) => {
+        el.classList.remove("is-flipped");
+      });
     }
 
     function toggleCardFlip(id, event) {
       if (event) event.stopPropagation();
       hapticSelect();
+      const scene = document.querySelector(`.card-scene[data-id="${id}"]`);
       if (flippedCardIds.has(id)) {
         flippedCardIds.delete(id);
+        scene?.classList.remove("is-flipped");
       } else {
         flippedCardIds.add(id);
+        scene?.classList.add("is-flipped");
       }
-      renderCatalog();
     }
 
     function setCategory(cat) {
@@ -1929,6 +1910,34 @@
       inp.value = "";
       resetFlips();
       renderCatalog();
+    }
+
+    function renderActionHtml(prod, qty) {
+      const inStock = prod.stock > 0;
+      if (!inStock) {
+        return `<button type="button" class="add-btn" disabled>Нет в наличии</button>`;
+      }
+      if (qty > 0) {
+        const maxReached = qty >= prod.stock ? "disabled" : "";
+        return `
+          <div class="qty-control" onclick="event.stopPropagation()">
+            <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
+            <span class="qty-val">${qty}</span>
+            <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
+          </div>
+        `;
+      }
+      return `<button type="button" class="add-btn" onclick="changeQty(${prod.id}, 1, event)">+ В корзину</button>`;
+    }
+
+    function updateCardActionSlots(id) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      const qty = state.cart[id] || 0;
+      const html = renderActionHtml(prod, qty);
+      document.querySelectorAll(`.card-action-slot[data-id="${id}"]`).forEach((slot) => {
+        slot.innerHTML = html;
+      });
     }
 
     function renderCatalog() {
@@ -1960,6 +1969,8 @@
         const qty = state.cart[p.id] || 0;
         const inStock = p.stock > 0;
         const isFlipped = flippedCardIds.has(p.id);
+        const fallbackSrc = makeSlotSvg(p.flavor);
+        const imgSrc = p.img || fallbackSrc;
 
         let badgeHtml = "";
         if (!inStock) {
@@ -1970,30 +1981,16 @@
           badgeHtml = `<span class="tag">${escapeHtml(p.badge)}</span>`;
         }
 
-        let actionHtml = "";
-        if (!inStock) {
-          actionHtml = `<button class="add-btn" disabled>Нет в наличии</button>`;
-        } else if (qty > 0) {
-          const maxReached = qty >= p.stock ? "disabled" : "";
-          actionHtml = `
-            <div class="qty-control" onclick="event.stopPropagation()">
-              <button class="qty-btn" onclick="changeQty(${p.id}, -1, event)">−</button>
-              <span class="qty-val">${qty}</span>
-              <button class="qty-btn" onclick="changeQty(${p.id}, 1, event)" ${maxReached}>+</button>
-            </div>
-          `;
-        } else {
-          actionHtml = `<button class="add-btn" onclick="changeQty(${p.id}, 1, event)">+ В корзину</button>`;
-        }
+        const actionHtml = renderActionHtml(p, qty);
 
         return `
-          <div class="card-scene ${inStock ? "" : "out-of-stock"} ${isFlipped ? "is-flipped" : ""}">
+          <div class="card-scene ${inStock ? "" : "out-of-stock"} ${isFlipped ? "is-flipped" : ""}" data-id="${p.id}">
             <div class="card-3d">
               <div class="card-face card-face-front">
                 <div class="card-top-content">
                   <div class="img-box">
                     ${badgeHtml}
-                    ${renderImageSlotHtml(p)}
+                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.flavor)}" onerror="this.onerror=null;this.src='${escapeHtml(fallbackSrc)}';" />
                   </div>
                   <div class="card-header-row">
                     <span class="brand-label">${escapeHtml(p.brand)}</span>
@@ -2004,7 +2001,7 @@
                 </div>
                 <div class="card-footer">
                   <span class="price">${formatEur(p.price)}</span>
-                  ${actionHtml}
+                  <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
                 </div>
               </div>
 
@@ -2023,7 +2020,7 @@
                 </div>
                 <div class="card-footer">
                   <span class="price">${formatEur(p.price)}</span>
-                  ${actionHtml}
+                  <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
                 </div>
               </div>
             </div>
@@ -2047,14 +2044,15 @@
       }
 
       hapticImpact("light");
-      renderCatalog();
+      updateCardActionSlots(id);
       renderCart();
     }
 
     function clearCart() {
       hapticImpact("medium");
+      const prevIds = Object.keys(state.cart).map(Number);
       state.cart = {};
-      renderCatalog();
+      prevIds.forEach((id) => updateCardActionSlots(id));
       renderCart();
     }
 
@@ -2094,9 +2092,9 @@
                 <div style="color: var(--muted); font-size: 11px;">${formatEur(prod.price)} за шт.</div>
               </div>
               <div class="qty-control">
-                <button class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
+                <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
                 <span class="qty-val">${qty}</span>
-                <button class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
+                <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
               </div>
               <div style="font-weight: 800; color: var(--pink-bright); white-space: nowrap;">${formatEur(lineSum)}</div>
             </div>
@@ -2188,8 +2186,8 @@
           <div class="order-item-footer">
             <span style="color: var(--pink-bright); font-weight: 700;">Итого: ${escapeHtml(o.total)}</span>
             <div class="order-btns">
-              ${Array.isArray(o.rawItems) ? `<button class="mini-btn" onclick="repeatOrder(${idx})">Повторить заказ</button>` : ""}
-              <button class="mini-btn danger" onclick="deleteOrder(${idx})">Удалить</button>
+              ${Array.isArray(o.rawItems) ? `<button type="button" class="mini-btn" onclick="repeatOrder(${idx})">Повторить заказ</button>` : ""}
+              <button type="button" class="mini-btn danger" onclick="deleteOrder(${idx})">Удалить</button>
             </div>
           </div>
         </div>
