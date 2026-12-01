@@ -278,7 +278,6 @@
       cursor: pointer;
     }
 
-    /* Статичная панда, прижатая точно к нижнему краю рамки */
     .hero-panda-clean {
       display: flex;
       align-items: flex-end;
@@ -1035,12 +1034,6 @@
       transition: 0.2s ease;
     }
 
-    .checkbox-row.highlight-age {
-      border-color: var(--pink);
-      box-shadow: 0 0 16px var(--pink-glow);
-      background: rgba(255, 30, 158, 0.14);
-    }
-
     .primary-btn {
       width: 100%;
       margin-top: 14px;
@@ -1232,26 +1225,12 @@
       background: rgba(255, 30, 158, 0.14);
       color: #fff;
       border: 1px solid var(--line);
-      padding: 9px 12px;
+      padding: 9px 14px;
       font-weight: 800;
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .checkout-btn {
-      background: var(--pink);
-      color: #fff;
-      border: 1px solid var(--pink);
-      padding: 9px 16px;
-      font-weight: 900;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      box-shadow: 0 0 12px var(--pink-glow);
       white-space: nowrap;
     }
 
@@ -1457,7 +1436,7 @@
             <path d="M21.4 4.1c.3-.1.6 0 .8.2.2.2.3.5.2.8l-3.1 14.7c-.1.4-.4.7-.8.8-.2 0-.4 0-.6-.1l-4.5-3.3-2.2 2.1c-.2.2-.5.3-.8.3-.2 0-.3 0-.5-.1-.4-.2-.6-.6-.6-1v-3.5l8.8-8c.2-.2.2-.5 0-.7-.2-.2-.5-.2-.7 0l-10.9 6.9-4.3-1.4c-.4-.1-.7-.5-.7-.9 0-.4.2-.8.6-1L21.4 4.1z"/>
           </svg>
         </button>
-        <button type="button" class="badge-18-btn" id="header-age-btn" onclick="goToAgeConfirmation()" title="Подтверждение возраста 18+">18+</button>
+        <button type="button" class="badge-18-btn" id="header-age-btn" onclick="openAgeModal()" title="Подтверждение возраста 18+">18+</button>
       </div>
     </header>
 
@@ -1465,7 +1444,7 @@
       <div class="hero-copy-col">
         <h1 class="hero-headline">SMOKEY<br /><span>PANDA™</span></h1>
         <p class="hero-desc" id="welcome-box">
-          Добро пожаловать в Smokey Panda. Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».
+          Добро пожаловать в Smokey Panda. Выбирайте вкусы в витрине — после нажатия нижней кнопки оформления откроется окно выбора получения и ввода данных.
         </p>
         <div class="hero-specs">
           <div class="hero-spec-box">
@@ -1572,7 +1551,7 @@
       </div>
       <div class="quick-tags" id="profile-quick-tags"></div>
 
-      <div class="checkbox-row" id="age-confirm-row">
+      <div class="checkbox-row">
         <input type="checkbox" id="chk-age" onchange="onAgeCheckboxChange()" />
         <label for="chk-age" style="margin: 0; text-transform: none; letter-spacing: 0; color: var(--text);">Подтверждаю, что мне исполнилось 18 лет (18+)</label>
       </div>
@@ -1604,7 +1583,28 @@
     </div>
     <div class="cart-actions">
       <button type="button" class="toggle-cart-btn" id="toggle-cart-btn" onclick="toggleCartDrawer()">Состав</button>
-      <button type="button" class="checkout-btn" id="web-checkout-btn" onclick="openConfirmModal()">Оформить</button>
+    </div>
+  </div>
+
+  <div id="age-modal" class="modal-backdrop hidden" onclick="closeAgeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="modal-title">Подтверждение возраста · 18+</h3>
+      <div class="confirm-box">
+        <div style="color: #e9d9f0; margin-bottom: 10px;">
+          Доступ к выбору вкусов и оформлению заказа в Smokey Panda открыт только совершеннолетним пользователям (18+).
+        </div>
+        <div class="checkbox-row" style="margin-top: 0;">
+          <input type="checkbox" id="modal-age-chk" />
+          <label for="modal-age-chk" style="margin: 0; text-transform: none; letter-spacing: 0; color: #fff; font-weight: 700;">
+            Подтверждаю, что мне уже исполнилось 18 лет
+          </label>
+        </div>
+        <div id="age-modal-error" style="color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" onclick="closeAgeModal()">Отмена</button>
+        <button type="button" class="primary-btn" onclick="confirmAgeModal()">Продолжить</button>
+      </div>
     </div>
   </div>
 
@@ -1617,7 +1617,7 @@
           Новые поступления вкусов, актуальное наличие, анонсы и быстрая связь по заказам публикуются в нашем Telegram-канале.
         </div>
         <ul class="info-list">
-          <li><strong>Оформление:</strong> выбираете вкусы в витрине, нажимаете «Оформить», указываете способ получения, ник, адрес и комментарий.</li>
+          <li><strong>Оформление:</strong> выбираете вкусы в витрине, нажимаете нижнюю кнопку оформления, указываете способ получения, ник, адрес и комментарий.</li>
           <li><strong>Доставка:</strong> при выборе «Доставка» добавляется 5,00 €; при встрече или самовывозе — 0,00 €.</li>
           <li><strong>Возрастное ограничение:</strong> сервис доступен строго для лиц старше 18 лет (18+).</li>
         </ul>
@@ -1730,6 +1730,7 @@
     let activeTabName = "catalog";
     let flippedCardIds = new Set();
     let pendingOrder = null;
+    let pendingAddAction = null;
     let modalDeliveryChoice = "Встреча / Самовывоз";
     let modalItemsSum = 0;
     let thanksTimer = null;
@@ -1770,6 +1771,44 @@
       if (event && event.target !== event.currentTarget) return;
       hapticSelect();
       document.getElementById("channel-modal").classList.add("hidden");
+    }
+
+    function openAgeModal(afterConfirmCallback = null) {
+      hapticSelect();
+      pendingAddAction = typeof afterConfirmCallback === "function" ? afterConfirmCallback : null;
+      const modalChk = document.getElementById("modal-age-chk");
+      const errEl = document.getElementById("age-modal-error");
+      if (modalChk) modalChk.checked = Boolean(state.profile.age18);
+      if (errEl) errEl.innerText = "";
+      document.getElementById("age-modal").classList.remove("hidden");
+    }
+
+    function closeAgeModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      hapticSelect();
+      pendingAddAction = null;
+      document.getElementById("age-modal").classList.add("hidden");
+    }
+
+    function confirmAgeModal() {
+      const modalChk = document.getElementById("modal-age-chk");
+      const errEl = document.getElementById("age-modal-error");
+      if (!modalChk || !modalChk.checked) {
+        hapticNotify("warning");
+        if (errEl) errEl.innerText = "Поставьте галочку, чтобы подтвердить возраст 18+.";
+        return;
+      }
+
+      state.profile.age18 = true;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+      document.getElementById("chk-age").checked = true;
+      document.getElementById("header-age-btn")?.classList.add("verified");
+      document.getElementById("age-modal").classList.add("hidden");
+      hapticNotify("success");
+
+      const cb = pendingAddAction;
+      pendingAddAction = null;
+      if (cb) cb();
     }
 
     function scrollToCatalog() {
@@ -2070,22 +2109,7 @@
       const greeting = nameVal ? `${nameVal}, добро пожаловать в Smokey Panda.` : "Добро пожаловать в Smokey Panda.";
       const cityStatus = cityVal ? ` Текущий город: ${cityVal}.` : "";
       document.getElementById("welcome-box").innerText =
-        `${greeting}${cityStatus} Выбирайте вкусы в витрине — после нажатия «Оформить» откроется окно выбора получения и ввода данных.`;
-    }
-
-    function goToAgeConfirmation() {
-      hapticSelect();
-      switchTab("profile");
-      const row = document.getElementById("age-confirm-row");
-      const chk = document.getElementById("chk-age");
-      if (row) {
-        row.scrollIntoView({ behavior: "smooth", block: "center" });
-        row.classList.add("highlight-age");
-        setTimeout(() => row.classList.remove("highlight-age"), 2200);
-      }
-      if (chk) {
-        try { chk.focus({ preventScroll: true }); } catch (_) {}
-      }
+        `${greeting}${cityStatus} Выбирайте вкусы в витрине — после нажатия нижней кнопки оформления откроется окно выбора получения и ввода данных.`;
     }
 
     function onAgeCheckboxChange() {
@@ -2348,8 +2372,7 @@
       bindCardImageFallbacks();
     }
 
-    function changeQty(id, delta, event) {
-      if (event) event.stopPropagation();
+    function applyQtyChange(id, delta) {
       const prod = PRODUCTS.find((p) => p.id === id);
       if (!prod) return;
 
@@ -2378,6 +2401,15 @@
       hapticImpact("light");
       updateCardActionSlots(id);
       renderCart();
+    }
+
+    function changeQty(id, delta, event) {
+      if (event) event.stopPropagation();
+      if (delta > 0 && !state.profile.age18) {
+        openAgeModal(() => applyQtyChange(id, delta));
+        return;
+      }
+      applyQtyChange(id, delta);
     }
 
     function clearCart() {
@@ -2477,29 +2509,37 @@
         return;
       }
 
-      state.cart = {};
-      let addedCount = 0;
+      const performRepeat = () => {
+        state.cart = {};
+        let addedCount = 0;
 
-      ord.rawItems.forEach((item) => {
-        const prod = PRODUCTS.find((p) => p.id === item.id);
-        const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : 0;
-        if (prod && maxStock > 0) {
-          state.cart[prod.id] = Math.min(maxStock, item.qty);
-          addedCount++;
+        ord.rawItems.forEach((item) => {
+          const prod = PRODUCTS.find((p) => p.id === item.id);
+          const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : 0;
+          if (prod && maxStock > 0) {
+            state.cart[prod.id] = Math.min(maxStock, item.qty);
+            addedCount++;
+          }
+        });
+
+        if (!addedCount) {
+          hapticNotify("warning");
+          showNotice("К сожалению, вкусов из этого заказа сейчас нет в наличии.");
+          return;
         }
-      });
 
-      if (!addedCount) {
-        hapticNotify("warning");
-        showNotice("К сожалению, вкусов из этого заказа сейчас нет в наличии.");
+        hapticNotify("success");
+        renderCatalog();
+        renderCart();
+        switchTab("catalog");
+        document.getElementById("cart-drawer").classList.remove("hidden");
+      };
+
+      if (!state.profile.age18) {
+        openAgeModal(performRepeat);
         return;
       }
-
-      hapticNotify("success");
-      renderCatalog();
-      renderCart();
-      switchTab("catalog");
-      document.getElementById("cart-drawer").classList.remove("hidden");
+      performRepeat();
     }
 
     function deleteOrder(orderIndex) {
@@ -2597,7 +2637,7 @@
       document.getElementById("modal-comment").value = tagText;
     }
 
-    function openConfirmModal() {
+    function showConfirmModalNow() {
       const items = [];
       const rawItems = [];
       let itemsSum = 0;
@@ -2618,13 +2658,6 @@
       if (!items.length || totalQty <= 0) {
         hapticNotify("warning");
         showNotice("Сначала выберите хотя бы один вкус.");
-        return;
-      }
-
-      if (!state.profile.age18) {
-        hapticNotify("warning");
-        showNotice("Сначала подтвердите возраст 18+ в профиле.");
-        goToAgeConfirmation();
         return;
       }
 
@@ -2651,6 +2684,14 @@
       selectModalDelivery(defaultDeliv);
       hapticImpact("light");
       document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function openConfirmModal() {
+      if (!state.profile.age18) {
+        openAgeModal(() => showConfirmModalNow());
+        return;
+      }
+      showConfirmModalNow();
     }
 
     function closeConfirmModal(event) {
