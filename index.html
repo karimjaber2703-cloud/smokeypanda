@@ -26,7 +26,7 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 186px;
+      padding: 14px 14px 196px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(255, 30, 158, 0.22), transparent 42%),
@@ -305,24 +305,31 @@
     }
 
     .tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
-      flex: 1;
-      min-width: 260px;
+      flex: 1.4;
+      min-width: 280px;
+    }
+
+    @media (max-width: 520px) {
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .tab-btn {
-      flex: 1;
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--line);
-      padding: 10px 12px;
-      font-size: 12px;
+      padding: 10px 8px;
+      font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       transition: 0.15s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -437,11 +444,11 @@
       }
     }
 
-    /* Карточка с плавным 3D-переворотом, устойчивым на iOS Telegram WebView */
+    /* Карточка с плавным 3D-переворотом */
     .card-scene {
       perspective: 1100px;
       -webkit-perspective: 1100px;
-      height: 364px;
+      height: 376px;
     }
 
     .card-3d {
@@ -509,7 +516,7 @@
     }
 
     .card-scene.out-of-stock .card-face-front {
-      opacity: 0.65;
+      opacity: 0.68;
     }
 
     .card-scene.out-of-stock.is-flipped .card-face-front {
@@ -530,7 +537,7 @@
         linear-gradient(155deg, #260d24 0%, #120816 62%, #1d0a1c 100%);
       border: 1px solid rgba(255, 119, 200, 0.22);
       overflow: hidden;
-      height: 154px;
+      height: 150px;
       width: 100%;
       display: flex;
       align-items: center;
@@ -602,6 +609,38 @@
       background: #c2185b;
     }
 
+    .fav-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 119, 200, 0.45);
+      background: rgba(14, 8, 20, 0.82);
+      color: #f9f5fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      z-index: 3;
+      transition: 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      border-color: var(--pink);
+      transform: scale(1.06);
+    }
+
+    .fav-btn.active {
+      background: rgba(255, 30, 158, 0.28);
+      border-color: var(--pink);
+      color: var(--pink-bright);
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
     .card-header-row {
       display: flex;
       align-items: center;
@@ -654,17 +693,36 @@
       min-height: 32.5px;
     }
 
+    .card-info-stack {
+      margin-top: auto;
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .meta {
       font-size: 10px;
       color: var(--pink-bright);
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-top: auto;
-      margin-bottom: 6px;
       display: block;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .stock-line {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ok);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stock-line.out {
+      color: var(--danger);
     }
 
     .card-footer {
@@ -735,9 +793,8 @@
       padding: 1px 4px;
     }
 
-    .qty-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    .qty-btn.at-limit {
+      opacity: 0.45;
     }
 
     .qty-val {
@@ -766,6 +823,30 @@
       margin: 0;
     }
 
+    .back-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .back-fav-btn {
+      background: rgba(255, 30, 158, 0.14);
+      color: var(--pink-bright);
+      border: 1px solid rgba(255, 119, 200, 0.38);
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .back-fav-btn.active {
+      background: rgba(255, 30, 158, 0.3);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
     .back-close-btn {
       background: rgba(255, 30, 158, 0.2);
       color: #fff;
@@ -776,7 +857,6 @@
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .back-close-btn:hover {
@@ -835,7 +915,7 @@
       margin-bottom: 10px;
     }
 
-    .empty-orders-box {
+    .empty-state-box {
       padding: 10px 0;
       display: flex;
       flex-direction: column;
@@ -977,7 +1057,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 122px;
+      bottom: 134px;
       max-width: 1152px;
       margin: 0 auto;
       background: #140e1d;
@@ -1009,6 +1089,17 @@
     }
 
     .cart-line:last-child { border-bottom: none; }
+
+    .cart-delivery-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px dashed rgba(255, 119, 200, 0.28);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
 
     .mini-btn {
       background: rgba(255, 30, 158, 0.14);
@@ -1375,6 +1466,7 @@
     <div class="controls-row">
       <div class="tabs">
         <button type="button" class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Витрина</button>
+        <button type="button" class="tab-btn" id="tab-favorites" onclick="switchTab('favorites')">Избранное (<span id="fav-tab-count">0</span>)</button>
         <button type="button" class="tab-btn" id="tab-orders" onclick="switchTab('orders')">Мои заказы</button>
         <button type="button" class="tab-btn" id="tab-profile" onclick="switchTab('profile')">Профиль</button>
       </div>
@@ -1397,6 +1489,14 @@
     </div>
 
     <div id="view-catalog" class="grid"></div>
+
+    <div id="view-favorites" class="hidden">
+      <div class="section-bar">
+        <h3 class="section-title">ИЗБРАННОЕ</h3>
+        <div class="section-meta" id="favorites-count-meta">0 ВКУСОВ</div>
+      </div>
+      <div id="favorites-grid" class="grid"></div>
+    </div>
 
     <div id="view-orders" class="panel hidden">
       <div class="panel-head">
@@ -1425,7 +1525,7 @@
       <label for="sel-delivery">Способ получения</label>
       <select id="sel-delivery" onchange="onProfileDeliveryChange()">
         <option value="Встреча / Самовывоз">Встреча / Самовывоз</option>
-        <option value="Доставка">Доставка</option>
+        <option value="Доставка">Доставка (5,00 €)</option>
       </select>
       <div class="field-hint" id="delivery-hint"></div>
 
@@ -1455,6 +1555,7 @@
       </div>
     </div>
     <div id="cart-items-list">Корзина пуста</div>
+    <div class="cart-delivery-line" id="cart-delivery-line"></div>
 
     <label for="quick-comment" style="margin-top: 12px;">Комментарий к заказу</label>
     <div class="input-with-clear">
@@ -1467,10 +1568,10 @@
   <div class="cart-bar">
     <div class="delivery-pills">
       <button type="button" class="delivery-pill active" id="pill-pickup" onclick="setDeliveryMethod('Встреча / Самовывоз')">
-        Встреча / Самовывоз
+        Встреча / Самовывоз · 0 €
       </button>
       <button type="button" class="delivery-pill" id="pill-delivery" onclick="setDeliveryMethod('Доставка')">
-        Доставка
+        Доставка · 5 €
       </button>
     </div>
 
@@ -1499,7 +1600,7 @@
         </div>
         <ul class="info-list">
           <li><strong>Оформление:</strong> выбираете вкусы в витрине, указываете способ получения и подтверждаете заказ.</li>
-          <li><strong>Связь и статус:</strong> после отправки заказ попадает в бота, статус и детали согласуем в Telegram.</li>
+          <li><strong>Доставка:</strong> при выборе «Доставка» добавляется 5,00 €; при встрече или самовывозе — 0,00 €.</li>
           <li><strong>Возрастное ограничение:</strong> сервис доступен строго для лиц старше 18 лет (18+).</li>
         </ul>
       </div>
@@ -1544,6 +1645,7 @@
     const CHANNEL_URL = "https://t.me/+ULYYOP2kEOUxOTcy";
     const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const TARGET_CHAT_ID = -5368769949;
+    const DELIVERY_FEE = 5.0;
 
     const HEADER_LOGO_URL = "./logo.png";
     const HERO_PANDA_URL = "./panda.png";
@@ -1578,6 +1680,7 @@
     }
 
     let activeCategory = "all";
+    let activeTabName = "catalog";
     let flippedCardIds = new Set();
     let pendingOrder = null;
     let thanksTimer = null;
@@ -1585,12 +1688,12 @@
 
     const DELIVERY_PRESETS = {
       "Встреча / Самовывоз": {
-        hint: "Выберите удобное время и место встречи или самовывоза — детали можно уточнить в комментарии.",
+        hint: "Стоимость получения: 0,00 €. Укажите удобное время и место встречи в комментарии.",
         placeholder: "Например, сегодня в 18:30 у центра...",
         tags: ["Сегодня вечером", "Завтра днём", "По времени встречи"]
       },
       "Доставка": {
-        hint: "Укажите район, адрес или удобный временной интервал для доставки.",
+        hint: "Стоимость доставки: 5,00 €. Укажите район, адрес или удобный временной интервал.",
         placeholder: "Район, улица или интервал доставки...",
         tags: ["Вечерний интервал", "Днём по адресу", "Уточню адрес в ЛС"]
       }
@@ -1748,8 +1851,27 @@
       }
     ];
 
+    function getUserStorageSuffix() {
+      const uid = tg?.initDataUnsafe?.user?.id;
+      return uid ? `_${uid}` : "";
+    }
+
+    const FAVORITES_STORAGE_KEY = `tma_favorites${getUserStorageSuffix()}`;
+
+    function loadFavorites() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || "null");
+        if (Array.isArray(raw)) return raw.map(Number);
+        const legacy = JSON.parse(localStorage.getItem("tma_favorites") || "[]");
+        return Array.isArray(legacy) ? legacy.map(Number) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
     const state = {
       cart: {},
+      favorites: loadFavorites(),
       profile: JSON.parse(localStorage.getItem("tma_profile") || "null") || {
         name: tg?.initDataUnsafe?.user?.first_name || "",
         city: "",
@@ -1759,6 +1881,39 @@
       },
       orders: JSON.parse(localStorage.getItem("tma_orders") || "[]")
     };
+
+    function saveFavorites() {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(state.favorites));
+      updateFavoriteCounter();
+    }
+
+    function updateFavoriteCounter() {
+      const el = document.getElementById("fav-tab-count");
+      if (el) el.innerText = String(state.favorites.length);
+    }
+
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      hapticSelect();
+      const numId = Number(id);
+      const idx = state.favorites.indexOf(numId);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.push(numId);
+      }
+      saveFavorites();
+      if (activeTabName === "catalog") {
+        renderCatalog();
+      } else if (activeTabName === "favorites") {
+        renderFavorites();
+      }
+    }
+
+    function getDeliveryFee(deliveryMethod, itemsCount) {
+      if (itemsCount <= 0) return 0;
+      return deliveryMethod === "Доставка" ? DELIVERY_FEE : 0;
+    }
 
     function formatEur(val) {
       return val.toFixed(2).replace(".", ",") + " €";
@@ -1846,6 +2001,7 @@
       document.getElementById("pill-delivery").classList.toggle("active", delivery === "Доставка");
 
       renderDeliveryAdaptation(delivery);
+      renderCart();
 
       const headerParts = [];
       if (nameVal) headerParts.push(nameVal.toUpperCase());
@@ -1961,27 +2117,102 @@
     }
 
     function renderActionHtml(prod, qty) {
-      const inStock = prod.stock > 0;
-      if (!inStock) {
+      const stock = Math.max(0, Number(prod.stock) || 0);
+      if (stock <= 0) {
         return `<button type="button" class="add-btn" disabled>Нет в наличии</button>`;
       }
       if (qty > 0) {
-        const maxReached = qty >= prod.stock ? "disabled" : "";
+        const atLimit = qty >= stock;
         return `
           <div class="qty-control" onclick="event.stopPropagation()">
             <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
             <span class="qty-val">${qty}</span>
-            <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
+            <button type="button" class="qty-btn ${atLimit ? "at-limit" : ""}" onclick="changeQty(${prod.id}, 1, event)">+</button>
           </div>
         `;
       }
       return `<button type="button" class="add-btn" onclick="changeQty(${prod.id}, 1, event)">+ В корзину</button>`;
     }
 
+    function renderProductCardHtml(p) {
+      const stock = Math.max(0, Number(p.stock) || 0);
+      const qty = Math.min(stock, state.cart[p.id] || 0);
+      const inStock = stock > 0;
+      const isFlipped = flippedCardIds.has(p.id);
+      const isFav = state.favorites.includes(p.id);
+
+      let badgeHtml = "";
+      if (!inStock) {
+        badgeHtml = `<span class="tag sold">Нет в наличии</span>`;
+      } else if (stock <= 2) {
+        badgeHtml = `<span class="tag low">Осталось ${stock} шт.</span>`;
+      } else if (p.badge) {
+        badgeHtml = `<span class="tag">${escapeHtml(p.badge)}</span>`;
+      }
+
+      const stockTextHtml = inStock
+        ? `<span class="stock-line">В наличии: ${stock} шт.</span>`
+        : `<span class="stock-line out">Нет в наличии</span>`;
+
+      const actionHtml = renderActionHtml(p, qty);
+
+      return `
+        <div class="card-scene ${inStock ? "" : "out-of-stock"} ${isFlipped ? "is-flipped" : ""}" data-id="${p.id}">
+          <div class="card-3d">
+            <div class="card-face card-face-front">
+              <div class="card-top-content">
+                <div class="img-box" data-flavor="${escapeHtml(p.flavor)}" data-brand="${escapeHtml(p.brand)}">
+                  ${badgeHtml}
+                  <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFavorite(${p.id}, event)" aria-label="В избранное" title="В избранное">${isFav ? "♥" : "♡"}</button>
+                  <img class="js-prod-img" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.flavor)}" />
+                </div>
+                <div class="card-header-row">
+                  <span class="brand-label">${escapeHtml(p.brand)}</span>
+                  <button type="button" class="info-flip-btn" onclick="toggleCardFlip(${p.id}, event)">Описание</button>
+                </div>
+                <div class="flavor" title="${escapeHtml(p.flavor)}">${escapeHtml(p.flavor)}</div>
+                <div class="card-info-stack">
+                  <span class="meta">${escapeHtml(p.meta)}</span>
+                  ${stockTextHtml}
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="price">${formatEur(p.price)}</span>
+                <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
+              </div>
+            </div>
+
+            <div class="card-face card-face-back">
+              <div class="back-header">
+                <h4 class="back-title">${escapeHtml(p.flavor)}</h4>
+                <div class="back-actions-top">
+                  <button type="button" class="back-fav-btn ${isFav ? "active" : ""}" onclick="toggleFavorite(${p.id}, event)" title="В избранное">${isFav ? "♥" : "♡"}</button>
+                  <button type="button" class="back-close-btn" onclick="toggleCardFlip(${p.id}, event)">Назад</button>
+                </div>
+              </div>
+              <div class="back-body">
+                <p class="back-desc">${escapeHtml(p.desc || "Насыщенный вкус линейки Smokey Panda.")}</p>
+                <div class="back-specs">
+                  <div class="back-spec-line"><strong>Объём / крепость:</strong> ${escapeHtml(p.meta)}</div>
+                  <div class="back-spec-line"><strong>Остаток:</strong> ${inStock ? `${stock} шт.` : "Нет в наличии"}</div>
+                  <div class="back-spec-line"><strong>Профиль:</strong> ${escapeHtml(p.profile || "Фруктово-ягодный")}</div>
+                  <div class="back-spec-line"><strong>Холодок:</strong> ${escapeHtml(p.cooling || "Умеренный")}</div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="price">${formatEur(p.price)}</span>
+                <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function updateCardActionSlots(id) {
       const prod = PRODUCTS.find((p) => p.id === id);
       if (!prod) return;
-      const qty = state.cart[id] || 0;
+      const qty = Math.min(Math.max(0, Number(prod.stock) || 0), state.cart[id] || 0);
       const html = renderActionHtml(prod, qty);
       document.querySelectorAll(`.card-action-slot[data-id="${id}"]`).forEach((slot) => {
         slot.innerHTML = html;
@@ -2013,67 +2244,32 @@
         return;
       }
 
-      box.innerHTML = filtered.map((p) => {
-        const qty = state.cart[p.id] || 0;
-        const inStock = p.stock > 0;
-        const isFlipped = flippedCardIds.has(p.id);
+      box.innerHTML = filtered.map(renderProductCardHtml).join("");
+      bindCardImageFallbacks();
+    }
 
-        let badgeHtml = "";
-        if (!inStock) {
-          badgeHtml = `<span class="tag sold">НЕТ В НАЛИЧИИ</span>`;
-        } else if (p.stock <= 2) {
-          badgeHtml = `<span class="tag low">ОСТАЛОСЬ ${p.stock} ШТ.</span>`;
-        } else if (p.badge) {
-          badgeHtml = `<span class="tag">${escapeHtml(p.badge)}</span>`;
-        }
+    function renderFavorites() {
+      const grid = document.getElementById("favorites-grid");
+      const metaEl = document.getElementById("favorites-count-meta");
+      const favProducts = PRODUCTS.filter((p) => state.favorites.includes(p.id));
 
-        const actionHtml = renderActionHtml(p, qty);
+      if (metaEl) {
+        metaEl.innerText = `${favProducts.length} ВКУСОВ`;
+      }
 
-        return `
-          <div class="card-scene ${inStock ? "" : "out-of-stock"} ${isFlipped ? "is-flipped" : ""}" data-id="${p.id}">
-            <div class="card-3d">
-              <div class="card-face card-face-front">
-                <div class="card-top-content">
-                  <div class="img-box" data-flavor="${escapeHtml(p.flavor)}" data-brand="${escapeHtml(p.brand)}">
-                    ${badgeHtml}
-                    <img class="js-prod-img" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.flavor)}" />
-                  </div>
-                  <div class="card-header-row">
-                    <span class="brand-label">${escapeHtml(p.brand)}</span>
-                    <button type="button" class="info-flip-btn" onclick="toggleCardFlip(${p.id}, event)">Описание</button>
-                  </div>
-                  <div class="flavor" title="${escapeHtml(p.flavor)}">${escapeHtml(p.flavor)}</div>
-                  <span class="meta">${escapeHtml(p.meta)}</span>
-                </div>
-                <div class="card-footer">
-                  <span class="price">${formatEur(p.price)}</span>
-                  <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
-                </div>
-              </div>
-
-              <div class="card-face card-face-back">
-                <div class="back-header">
-                  <h4 class="back-title">${escapeHtml(p.flavor)}</h4>
-                  <button type="button" class="back-close-btn" onclick="toggleCardFlip(${p.id}, event)">Назад</button>
-                </div>
-                <div class="back-body">
-                  <p class="back-desc">${escapeHtml(p.desc || "Насыщенный вкус линейки Smokey Panda.")}</p>
-                  <div class="back-specs">
-                    <div class="back-spec-line"><strong>Объём / крепость:</strong> ${escapeHtml(p.meta)}</div>
-                    <div class="back-spec-line"><strong>Профиль:</strong> ${escapeHtml(p.profile || "Фруктово-ягодный")}</div>
-                    <div class="back-spec-line"><strong>Холодок:</strong> ${escapeHtml(p.cooling || "Умеренный")}</div>
-                  </div>
-                </div>
-                <div class="card-footer">
-                  <span class="price">${formatEur(p.price)}</span>
-                  <div class="card-action-slot" data-id="${p.id}">${actionHtml}</div>
-                </div>
-              </div>
+      if (!favProducts.length) {
+        grid.innerHTML = `
+          <div class="panel" style="grid-column: 1 / -1;">
+            <div class="empty-state-box">
+              <div style="color: var(--muted); font-size: 13px;">В избранном пока пусто. Нажмите на сердечко на карточке вкуса, чтобы сохранить его здесь.</div>
+              <button type="button" class="hero-btn" onclick="switchTab('catalog')">Перейти в витрину</button>
             </div>
           </div>
         `;
-      }).join("");
+        return;
+      }
 
+      grid.innerHTML = favProducts.map(renderProductCardHtml).join("");
       bindCardImageFallbacks();
     }
 
@@ -2082,8 +2278,21 @@
       const prod = PRODUCTS.find((p) => p.id === id);
       if (!prod) return;
 
+      const maxStock = Math.max(0, Number(prod.stock) || 0);
+      if (maxStock <= 0) {
+        hapticNotify("warning");
+        showNotice("Товара нет в наличии.");
+        return;
+      }
+
       const current = state.cart[id] || 0;
-      const next = Math.min(prod.stock, current + delta);
+      if (delta > 0 && current >= maxStock) {
+        hapticNotify("warning");
+        showNotice(`Максимум в наличии: ${maxStock} шт.`);
+        return;
+      }
+
+      const next = Math.min(maxStock, current + delta);
 
       if (next <= 0) {
         delete state.cart[id];
@@ -2109,10 +2318,10 @@
       document.getElementById("cart-drawer").classList.toggle("hidden");
     }
 
-    function syncTelegramMainButton(totalQty, totalSum) {
+    function syncTelegramMainButton(totalQty, grandTotal) {
       if (!tg || !tg.MainButton) return;
       if (totalQty > 0) {
-        tg.MainButton.setText(`Оформить · ${totalQty} шт. · ${formatEur(totalSum)}`);
+        tg.MainButton.setText(`Оформить · ${totalQty} шт. · ${formatEur(grandTotal)}`);
         tg.MainButton.color = "#ff1e9e";
         tg.MainButton.textColor = "#ffffff";
         tg.MainButton.show();
@@ -2123,26 +2332,30 @@
 
     function renderCart() {
       let totalQty = 0;
-      let totalSum = 0;
+      let itemsSum = 0;
       const lines = [];
+      const deliveryMethod = state.profile.delivery || "Встреча / Самовывоз";
 
-      for (const [id, qty] of Object.entries(state.cart)) {
+      for (const [id, rawQty] of Object.entries(state.cart)) {
         const prod = PRODUCTS.find((p) => p.id === Number(id));
-        if (prod && qty > 0) {
+        const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : 0;
+        if (prod && maxStock > 0 && rawQty > 0) {
+          const qty = Math.min(maxStock, rawQty);
+          state.cart[prod.id] = qty;
           totalQty += qty;
           const lineSum = prod.price * qty;
-          totalSum += lineSum;
-          const maxReached = qty >= prod.stock ? "disabled" : "";
+          itemsSum += lineSum;
+          const atLimit = qty >= maxStock ? "at-limit" : "";
           lines.push(`
             <div class="cart-line">
               <div>
                 <strong>${escapeHtml(prod.flavor)}</strong>
-                <div style="color: var(--muted); font-size: 11px;">${formatEur(prod.price)} за шт.</div>
+                <div style="color: var(--muted); font-size: 11px;">${formatEur(prod.price)} за шт. · доступно ${maxStock} шт.</div>
               </div>
               <div class="qty-control">
                 <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
                 <span class="qty-val">${qty}</span>
-                <button type="button" class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
+                <button type="button" class="qty-btn ${atLimit}" onclick="changeQty(${prod.id}, 1, event)">+</button>
               </div>
               <div style="font-weight: 800; color: var(--pink-bright); white-space: nowrap;">${formatEur(lineSum)}</div>
             </div>
@@ -2150,10 +2363,23 @@
         }
       }
 
-      document.getElementById("cart-total").innerText = formatEur(totalSum);
+      const deliveryFee = getDeliveryFee(deliveryMethod, totalQty);
+      const grandTotal = itemsSum + deliveryFee;
+
+      document.getElementById("cart-total").innerText = formatEur(grandTotal);
       document.getElementById("cart-qty-badge").innerText = `${totalQty} шт.`;
-      document.getElementById("cart-count").innerText =
-        totalQty > 0 ? `Выбрано позиций: ${totalQty} шт.` : "Корзина пуста";
+      document.getElementById("cart-count").innerText = totalQty > 0
+        ? (deliveryFee > 0
+            ? `Товары: ${formatEur(itemsSum)} + доставка ${formatEur(deliveryFee)}`
+            : `Товары: ${formatEur(itemsSum)} · без доплаты за получение`)
+        : "Корзина пуста";
+
+      const delivLineEl = document.getElementById("cart-delivery-line");
+      if (delivLineEl) {
+        delivLineEl.innerHTML = totalQty > 0
+          ? `<span>${escapeHtml(deliveryMethod)}</span><strong>${formatEur(deliveryFee)}</strong>`
+          : "";
+      }
 
       const checkoutBtn = document.getElementById("web-checkout-btn");
       checkoutBtn.classList.toggle("empty", totalQty === 0);
@@ -2161,7 +2387,7 @@
       const listEl = document.getElementById("cart-items-list");
       listEl.innerHTML = lines.length ? lines.join("") : `<div style="color: var(--muted); padding: 6px 0;">Корзина пуста</div>`;
 
-      syncTelegramMainButton(totalQty, totalSum);
+      syncTelegramMainButton(totalQty, grandTotal);
     }
 
     function repeatOrder(orderIndex) {
@@ -2176,8 +2402,9 @@
 
       ord.rawItems.forEach((item) => {
         const prod = PRODUCTS.find((p) => p.id === item.id);
-        if (prod && prod.stock > 0) {
-          state.cart[prod.id] = Math.min(prod.stock, item.qty);
+        const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : 0;
+        if (prod && maxStock > 0) {
+          state.cart[prod.id] = Math.min(maxStock, item.qty);
           addedCount++;
         }
       });
@@ -2219,7 +2446,7 @@
 
       if (!state.orders.length) {
         box.innerHTML = `
-          <div class="empty-orders-box">
+          <div class="empty-state-box">
             <div style="color: var(--muted); font-size: 13px;">Пока заказов нет. Перейдите в витрину, чтобы выбрать вкусы.</div>
             <button type="button" class="hero-btn" onclick="switchTab('catalog')">Перейти в витрину</button>
           </div>
@@ -2230,6 +2457,7 @@
         <div class="order-item">
           <div><strong>Заказ #${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <span>${escapeHtml(o.delivery || "Встреча / Самовывоз")}</span></div>
           <div>${escapeHtml(o.items.join(", "))}</div>
+          ${o.deliveryFeeFormatted ? `<div style="color: var(--muted); font-size: 12px;">Доставка: ${escapeHtml(o.deliveryFeeFormatted)}</div>` : ""}
           ${o.comment ? `<div style="color: var(--muted); font-size: 12px;">Комментарий: ${escapeHtml(o.comment)}</div>` : ""}
           <div class="order-item-footer">
             <span style="color: var(--pink-bright); font-weight: 700;">Итого: ${escapeHtml(o.total)}</span>
@@ -2244,8 +2472,9 @@
 
     function switchTab(tab) {
       hapticSelect();
+      activeTabName = tab;
       resetFlips();
-      ["catalog", "orders", "profile"].forEach((t) => {
+      ["catalog", "favorites", "orders", "profile"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
@@ -2255,28 +2484,35 @@
       document.getElementById("hero-section").classList.toggle("hidden", !isCatalog);
       document.getElementById("catalog-section-bar").classList.toggle("hidden", !isCatalog);
       if (isCatalog) renderCatalog();
+      if (tab === "favorites") renderFavorites();
       if (tab === "orders") renderOrders();
     }
 
     function buildDraftOrder() {
       const items = [];
       const rawItems = [];
-      let totalSum = 0;
+      let itemsSum = 0;
+      let totalQty = 0;
 
-      for (const [id, qty] of Object.entries(state.cart)) {
+      for (const [id, rawQty] of Object.entries(state.cart)) {
         const prod = PRODUCTS.find((p) => p.id === Number(id));
-        if (prod && qty > 0) {
+        const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : 0;
+        if (prod && maxStock > 0 && rawQty > 0) {
+          const qty = Math.min(maxStock, rawQty);
           items.push(`${prod.brand} ${prod.flavor} x${qty}`);
           rawItems.push({ id: prod.id, qty });
-          totalSum += prod.price * qty;
+          itemsSum += prod.price * qty;
+          totalQty += qty;
         }
       }
 
-      if (!items.length) {
+      if (!items.length || totalQty <= 0) {
         return { error: "Сначала добавьте товар в корзину." };
       }
 
       const delivery = (state.profile.delivery || "Встреча / Самовывоз").trim();
+      const deliveryFee = getDeliveryFee(delivery, totalQty);
+      const grandTotal = itemsSum + deliveryFee;
       const comment = (document.getElementById("quick-comment")?.value || state.profile.comment || "").trim();
 
       return {
@@ -2286,11 +2522,14 @@
           customerName: state.profile.name || "Не указано",
           city: state.profile.city || "Не указан",
           delivery,
+          deliveryFee,
+          deliveryFeeFormatted: formatEur(deliveryFee),
+          itemsSumFormatted: formatEur(itemsSum),
           comment,
           tgUser: tg?.initDataUnsafe?.user?.username || "нет username",
           items,
           rawItems,
-          total: formatEur(totalSum)
+          total: formatEur(grandTotal)
         }
       };
     }
@@ -2321,7 +2560,7 @@
         <div style="font-weight: 800; margin-bottom: 6px;">Состав (Заказ #${order.id}):</div>
         <div>${order.items.map((line) => `• ${escapeHtml(line)}`).join("<br>")}</div>
         <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          Получение: <strong style="color: var(--text);">${escapeHtml(order.delivery)}</strong>
+          Получение: <strong style="color: var(--text);">${escapeHtml(order.delivery)}</strong> (${escapeHtml(order.deliveryFeeFormatted)})
           ${order.city !== "Не указан" ? ` · <span style="color: var(--text);">${escapeHtml(order.city)}</span>` : ""}
         </div>
         ${commentHtml}
@@ -2367,6 +2606,13 @@
       const order = pendingOrder;
       pendingOrder = null;
 
+      order.rawItems.forEach((item) => {
+        const prod = PRODUCTS.find((p) => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, (Number(prod.stock) || 0) - item.qty);
+        }
+      });
+
       document.getElementById("confirm-modal").classList.add("hidden");
       document.getElementById("cart-drawer").classList.add("hidden");
 
@@ -2374,6 +2620,7 @@
       localStorage.setItem("tma_orders", JSON.stringify(state.orders));
       state.cart = {};
       renderCatalog();
+      if (activeTabName === "favorites") renderFavorites();
       renderCart();
       hapticNotify("success");
       showThanksToast(order);
@@ -2404,7 +2651,7 @@
       groupLines.push(``);
       groupLines.push(`💰 <b>Сумма:</b> ${escapeHtml(order.total)}`);
       if (order.delivery) {
-        groupLines.push(`🚚 <b>Получение:</b> ${escapeHtml(order.delivery)}`);
+        groupLines.push(`🚚 <b>Получение:</b> ${escapeHtml(order.delivery)} (${escapeHtml(order.deliveryFeeFormatted)})`);
       }
       if (order.comment) {
         groupLines.push(`💬 <b>Комментарий:</b> ${escapeHtml(order.comment)}`);
@@ -2449,6 +2696,7 @@
 
     initChannelLink();
     applyBrandVisuals();
+    updateFavoriteCounter();
     applyProfileUI();
     renderCatalog();
     renderCart();
