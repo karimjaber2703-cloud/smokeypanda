@@ -1733,6 +1733,8 @@
     let pendingAddAction = null;
     let modalDeliveryChoice = "Встреча / Самовывоз";
     let modalItemsSum = 0;
+    let currentMainBtnQty = 0;
+    let currentMainBtnTotal = 0;
     let thanksTimer = null;
     let saveStatusTimer = null;
 
@@ -2425,9 +2427,16 @@
       document.getElementById("cart-drawer").classList.toggle("hidden");
     }
 
+    function isCheckoutModalOpen() {
+      const modal = document.getElementById("confirm-modal");
+      return Boolean(modal && !modal.classList.contains("hidden"));
+    }
+
     function syncTelegramMainButton(totalQty, grandTotal) {
+      currentMainBtnQty = totalQty;
+      currentMainBtnTotal = grandTotal;
       if (!tg || !tg.MainButton) return;
-      if (totalQty > 0) {
+      if (totalQty > 0 && !isCheckoutModalOpen()) {
         tg.MainButton.setText(`Оформить · ${totalQty} шт. · ${formatEur(grandTotal)}`);
         tg.MainButton.color = "#ff1e9e";
         tg.MainButton.textColor = "#ffffff";
@@ -2684,6 +2693,7 @@
       selectModalDelivery(defaultDeliv);
       hapticImpact("light");
       document.getElementById("confirm-modal").classList.remove("hidden");
+      syncTelegramMainButton(currentMainBtnQty, currentMainBtnTotal);
     }
 
     function openConfirmModal() {
@@ -2699,6 +2709,7 @@
       hapticSelect();
       pendingOrder = null;
       document.getElementById("confirm-modal").classList.add("hidden");
+      syncTelegramMainButton(currentMainBtnQty, currentMainBtnTotal);
     }
 
     function showThanksToast(order) {
