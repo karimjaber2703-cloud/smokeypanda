@@ -26,7 +26,7 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 196px;
+      padding: 14px 14px 44px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(255, 30, 158, 0.22), transparent 42%),
@@ -34,6 +34,10 @@
         var(--bg);
       color: var(--text);
       letter-spacing: 0.01em;
+    }
+
+    body.has-cart-bar {
+      padding-bottom: 142px;
     }
 
     .container {
@@ -143,7 +147,7 @@
       fill: currentColor;
     }
 
-    .badge-18 {
+    .badge-18-btn {
       border: 1px solid var(--line-strong);
       background: rgba(255, 30, 158, 0.18);
       color: #fff;
@@ -154,24 +158,40 @@
       box-shadow: 0 0 12px var(--pink-glow);
       flex-shrink: 0;
       white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .badge-18-btn:hover,
+    .badge-18-btn.verified {
+      background: var(--pink);
+      color: #fff;
     }
 
     .hero-poster {
       display: grid;
       grid-template-columns: 1.2fr 0.9fr;
       gap: 16px;
-      align-items: center;
+      align-items: stretch;
       border: 1px solid var(--line);
       background: linear-gradient(135deg, #1b1024 0%, #0d0913 65%, #190d22 100%);
-      padding: 18px;
+      padding: 18px 18px 0;
       margin-bottom: 14px;
       position: relative;
       overflow: hidden;
     }
 
+    .hero-copy-col {
+      padding-bottom: 18px;
+    }
+
     @media (max-width: 780px) {
       .hero-poster {
         grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .hero-copy-col {
+        padding-bottom: 8px;
       }
     }
 
@@ -258,14 +278,16 @@
       cursor: pointer;
     }
 
-    /* Статичная, ровно выровненная панда без анимаций и сдвигов */
+    /* Статичная панда, прижатая точно к нижнему краю рамки */
     .hero-panda-clean {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
+      align-self: stretch;
       width: 100%;
-      margin: 0 auto;
+      margin: 0;
       padding: 0;
+      line-height: 0;
       position: relative;
       z-index: 1;
       transform: none !important;
@@ -275,13 +297,16 @@
     .hero-panda-clean img {
       display: block;
       width: 100%;
-      max-width: 240px;
+      max-width: 260px;
       height: auto;
       margin: 0 auto;
+      padding: 0;
+      vertical-align: bottom;
       object-fit: contain;
+      object-position: bottom center;
       transform: none !important;
       animation: none !important;
-      filter: drop-shadow(0 10px 24px rgba(255, 30, 158, 0.25));
+      filter: drop-shadow(0 8px 20px rgba(255, 30, 158, 0.24));
     }
 
     .section-bar {
@@ -1003,7 +1028,17 @@
       align-items: center;
       gap: 8px;
       margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
       font-size: 13px;
+      transition: 0.2s ease;
+    }
+
+    .checkbox-row.highlight-age {
+      border-color: var(--pink);
+      box-shadow: 0 0 16px var(--pink-glow);
+      background: rgba(255, 30, 158, 0.14);
     }
 
     .primary-btn {
@@ -1055,7 +1090,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 134px;
+      bottom: 84px;
       max-width: 1152px;
       margin: 0 auto;
       background: #140e1d;
@@ -1148,41 +1183,10 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 18px var(--pink-glow);
       padding: 10px 14px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 20;
-    }
-
-    .delivery-pills {
-      display: flex;
-      gap: 6px;
-    }
-
-    .delivery-pill {
-      flex: 1;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--line);
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .delivery-pill.active {
-      background: rgba(255, 30, 158, 0.22);
-      border-color: var(--pink);
-      color: #fff;
-    }
-
-    .cart-bottom-row {
-      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      z-index: 20;
     }
 
     .cart-summary-main {
@@ -1251,11 +1255,6 @@
       white-space: nowrap;
     }
 
-    .checkout-btn.empty {
-      opacity: 0.65;
-      box-shadow: none;
-    }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1269,12 +1268,12 @@
 
     .modal-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       background: linear-gradient(180deg, #1b1327 0%, #100c17 100%);
       border: 1px solid var(--pink);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px var(--pink-glow);
       padding: 18px;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
     }
 
@@ -1296,6 +1295,32 @@
       margin-bottom: 12px;
     }
 
+    .modal-delivery-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .modal-delivery-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .modal-delivery-btn.active {
+      background: rgba(255, 30, 158, 0.24);
+      border-color: var(--pink);
+      color: #fff;
+    }
+
     .info-list {
       margin: 8px 0 0;
       padding-left: 18px;
@@ -1312,9 +1337,9 @@
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .modal-actions {
@@ -1432,12 +1457,12 @@
             <path d="M21.4 4.1c.3-.1.6 0 .8.2.2.2.3.5.2.8l-3.1 14.7c-.1.4-.4.7-.8.8-.2 0-.4 0-.6-.1l-4.5-3.3-2.2 2.1c-.2.2-.5.3-.8.3-.2 0-.3 0-.5-.1-.4-.2-.6-.6-.6-1v-3.5l8.8-8c.2-.2.2-.5 0-.7-.2-.2-.5-.2-.7 0l-10.9 6.9-4.3-1.4c-.4-.1-.7-.5-.7-.9 0-.4.2-.8.6-1L21.4 4.1z"/>
           </svg>
         </button>
-        <div class="badge-18">18+</div>
+        <button type="button" class="badge-18-btn" id="header-age-btn" onclick="goToAgeConfirmation()" title="Подтверждение возраста 18+">18+</button>
       </div>
     </header>
 
     <section class="hero-poster" id="hero-section">
-      <div>
+      <div class="hero-copy-col">
         <h1 class="hero-headline">SMOKEY<br /><span>PANDA™</span></h1>
         <p class="hero-desc" id="welcome-box">
           Добро пожаловать в Smokey Panda. Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».
@@ -1522,7 +1547,18 @@
         </div>
       </div>
 
-      <label for="sel-delivery">Способ получения</label>
+      <div class="profile-grid">
+        <div>
+          <label for="inp-tg-nick">Ник в Telegram</label>
+          <input type="text" id="inp-tg-nick" placeholder="@username" />
+        </div>
+        <div>
+          <label for="inp-address">Адрес / место встречи</label>
+          <input type="text" id="inp-address" placeholder="Улица, дом или точка встречи" />
+        </div>
+      </div>
+
+      <label for="sel-delivery">Способ получения по умолчанию</label>
       <select id="sel-delivery" onchange="onProfileDeliveryChange()">
         <option value="Встреча / Самовывоз">Встреча / Самовывоз</option>
         <option value="Доставка">Доставка (5,00 €)</option>
@@ -1531,14 +1567,14 @@
 
       <label for="inp-comment">Комментарий по умолчанию</label>
       <div class="input-with-clear">
-        <input type="text" id="inp-comment" placeholder="Укажите время встречи или адрес..." oninput="syncCommentFromProfile()" />
+        <input type="text" id="inp-comment" placeholder="Укажите время встречи или детали..." oninput="syncCommentFromProfile()" />
         <button type="button" class="clear-search" id="clear-profile-comment" onclick="clearComment()" title="Очистить">✕</button>
       </div>
       <div class="quick-tags" id="profile-quick-tags"></div>
 
-      <div class="checkbox-row">
-        <input type="checkbox" id="chk-age" />
-        <label for="chk-age" style="margin: 0; text-transform: none; letter-spacing: 0;">Подтверждаю, что мне исполнилось 18 лет (18+)</label>
+      <div class="checkbox-row" id="age-confirm-row">
+        <input type="checkbox" id="chk-age" onchange="onAgeCheckboxChange()" />
+        <label for="chk-age" style="margin: 0; text-transform: none; letter-spacing: 0; color: var(--text);">Подтверждаю, что мне исполнилось 18 лет (18+)</label>
       </div>
 
       <div class="save-status" id="profile-save-status"></div>
@@ -1556,37 +1592,19 @@
     </div>
     <div id="cart-items-list">Корзина пуста</div>
     <div class="cart-delivery-line" id="cart-delivery-line"></div>
-
-    <label for="quick-comment" style="margin-top: 12px;">Комментарий к заказу</label>
-    <div class="input-with-clear">
-      <input type="text" id="quick-comment" placeholder="Укажите время встречи или адрес..." oninput="syncCommentFromDrawer()" />
-      <button type="button" class="clear-search" onclick="clearComment()" title="Очистить">✕</button>
-    </div>
-    <div class="quick-tags" id="drawer-quick-tags"></div>
   </div>
 
-  <div class="cart-bar">
-    <div class="delivery-pills">
-      <button type="button" class="delivery-pill active" id="pill-pickup" onclick="setDeliveryMethod('Встреча / Самовывоз')">
-        Встреча / Самовывоз · 0 €
-      </button>
-      <button type="button" class="delivery-pill" id="pill-delivery" onclick="setDeliveryMethod('Доставка')">
-        Доставка · 5 €
-      </button>
+  <div id="cart-bar" class="cart-bar hidden">
+    <div>
+      <div class="cart-summary-main">
+        <span class="cart-sum" id="cart-total">0,00 €</span>
+        <span class="cart-qty-pill" id="cart-qty-badge">0 шт.</span>
+      </div>
+      <div class="cart-sub" id="cart-count">Корзина пуста</div>
     </div>
-
-    <div class="cart-bottom-row">
-      <div>
-        <div class="cart-summary-main">
-          <span class="cart-sum" id="cart-total">0,00 €</span>
-          <span class="cart-qty-pill" id="cart-qty-badge">0 шт.</span>
-        </div>
-        <div class="cart-sub" id="cart-count">Корзина пуста</div>
-      </div>
-      <div class="cart-actions">
-        <button type="button" class="toggle-cart-btn" id="toggle-cart-btn" onclick="toggleCartDrawer()">Состав</button>
-        <button type="button" class="checkout-btn empty" id="web-checkout-btn" onclick="openConfirmModal()">Оформить</button>
-      </div>
+    <div class="cart-actions">
+      <button type="button" class="toggle-cart-btn" id="toggle-cart-btn" onclick="toggleCartDrawer()">Состав</button>
+      <button type="button" class="checkout-btn" id="web-checkout-btn" onclick="openConfirmModal()">Оформить</button>
     </div>
   </div>
 
@@ -1599,7 +1617,7 @@
           Новые поступления вкусов, актуальное наличие, анонсы и быстрая связь по заказам публикуются в нашем Telegram-канале.
         </div>
         <ul class="info-list">
-          <li><strong>Оформление:</strong> выбираете вкусы в витрине, указываете способ получения и подтверждаете заказ.</li>
+          <li><strong>Оформление:</strong> выбираете вкусы в витрине, нажимаете «Оформить», указываете способ получения, ник, адрес и комментарий.</li>
           <li><strong>Доставка:</strong> при выборе «Доставка» добавляется 5,00 €; при встрече или самовывозе — 0,00 €.</li>
           <li><strong>Возрастное ограничение:</strong> сервис доступен строго для лиц старше 18 лет (18+).</li>
         </ul>
@@ -1613,8 +1631,37 @@
 
   <div id="confirm-modal" class="modal-backdrop hidden" onclick="closeConfirmModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 class="modal-title">Подтверждение заказа</h3>
-      <div class="confirm-box" id="confirm-details"></div>
+      <h3 class="modal-title">Оформление заказа</h3>
+      <div class="confirm-box" id="confirm-items-summary"></div>
+
+      <label style="margin-top: 4px;">Способ получения</label>
+      <div class="modal-delivery-pills">
+        <button type="button" class="modal-delivery-btn" id="modal-deliv-pickup" onclick="selectModalDelivery('Встреча / Самовывоз')">
+          Встреча / Самовывоз · 0 €
+        </button>
+        <button type="button" class="modal-delivery-btn" id="modal-deliv-delivery" onclick="selectModalDelivery('Доставка')">
+          Доставка · 5 €
+        </button>
+      </div>
+
+      <label for="modal-tg-nick">Ник в Telegram</label>
+      <input type="text" id="modal-tg-nick" placeholder="@username" />
+
+      <label for="modal-address">Адрес / место встречи</label>
+      <input type="text" id="modal-address" placeholder="Укажите адрес доставки или место встречи" />
+
+      <label for="modal-comment">Комментарий к заказу</label>
+      <div class="input-with-clear">
+        <input type="text" id="modal-comment" placeholder="Укажите время или пожелания к заказу..." />
+        <button type="button" class="clear-search" onclick="clearModalComment()" title="Очистить">✕</button>
+      </div>
+      <div class="quick-tags" id="modal-quick-tags"></div>
+
+      <div class="confirm-row">
+        <span>К оплате:</span>
+        <strong id="modal-grand-total" style="color: var(--pink-bright); font-size: 15px;">0,00 €</strong>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="secondary-btn" onclick="closeConfirmModal()">Назад</button>
         <button type="button" class="primary-btn" onclick="submitConfirmedOrder()">Отправить заказ</button>
@@ -1683,19 +1730,21 @@
     let activeTabName = "catalog";
     let flippedCardIds = new Set();
     let pendingOrder = null;
+    let modalDeliveryChoice = "Встреча / Самовывоз";
+    let modalItemsSum = 0;
     let thanksTimer = null;
     let saveStatusTimer = null;
 
     const DELIVERY_PRESETS = {
       "Встреча / Самовывоз": {
-        hint: "Стоимость получения: 0,00 €. Укажите удобное время и место встречи в комментарии.",
+        hint: "Стоимость получения: 0,00 €. Укажите удобное время и место встречи.",
         placeholder: "Например, сегодня в 18:30 у центра...",
         tags: ["Сегодня вечером", "Завтра днём", "По времени встречи"]
       },
       "Доставка": {
-        hint: "Стоимость доставки: 5,00 €. Укажите район, адрес или удобный временной интервал.",
+        hint: "Стоимость доставки: 5,00 €. Укажите адрес и удобный временной интервал.",
         placeholder: "Район, улица или интервал доставки...",
-        tags: ["Вечерний интервал", "Днём по адресу", "Уточню адрес в ЛС"]
+        tags: ["Вечерний интервал", "Днём по адресу", "Позвонить заранее"]
       }
     };
 
@@ -1876,15 +1925,20 @@
       }
     }
 
+    const initialTgNick = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "";
+    const savedProfile = JSON.parse(localStorage.getItem("tma_profile") || "null") || {};
+
     const state = {
       cart: {},
       favorites: loadFavorites(),
-      profile: JSON.parse(localStorage.getItem("tma_profile") || "null") || {
-        name: tg?.initDataUnsafe?.user?.first_name || "",
-        city: "",
-        delivery: "Встреча / Самовывоз",
-        comment: "",
-        age18: false
+      profile: {
+        name: savedProfile.name || tg?.initDataUnsafe?.user?.first_name || "",
+        city: savedProfile.city || "",
+        tgNick: savedProfile.tgNick || initialTgNick,
+        address: savedProfile.address || "",
+        delivery: savedProfile.delivery || "Встреча / Самовывоз",
+        comment: savedProfile.comment || "",
+        age18: Boolean(savedProfile.age18)
       },
       orders: JSON.parse(localStorage.getItem("tma_orders") || "[]")
     };
@@ -1976,36 +2030,34 @@
       const cfg = DELIVERY_PRESETS[delivery] || DELIVERY_PRESETS["Встреча / Самовывоз"];
       const hintEl = document.getElementById("delivery-hint");
       const inpComment = document.getElementById("inp-comment");
-      const quickComment = document.getElementById("quick-comment");
       const profileTags = document.getElementById("profile-quick-tags");
-      const drawerTags = document.getElementById("drawer-quick-tags");
 
       if (hintEl) hintEl.innerText = cfg.hint;
       if (inpComment) inpComment.placeholder = cfg.placeholder;
-      if (quickComment) quickComment.placeholder = cfg.placeholder;
 
       const tagsHtml = cfg.tags
         .map((t) => `<button type="button" class="quick-tag-btn" onclick="setCommentPreset('${escapeHtml(t)}')">${escapeHtml(t)}</button>`)
         .join("");
 
       if (profileTags) profileTags.innerHTML = tagsHtml;
-      if (drawerTags) drawerTags.innerHTML = tagsHtml;
     }
 
     function applyProfileUI() {
       const delivery = state.profile.delivery || "Встреча / Самовывоз";
       const nameVal = (state.profile.name || "").trim();
       const cityVal = (state.profile.city || "").trim();
+      const ageVerified = Boolean(state.profile.age18);
 
       document.getElementById("inp-name").value = nameVal;
       document.getElementById("inp-city").value = cityVal;
+      document.getElementById("inp-tg-nick").value = state.profile.tgNick || "";
+      document.getElementById("inp-address").value = state.profile.address || "";
       document.getElementById("sel-delivery").value = delivery;
       document.getElementById("inp-comment").value = state.profile.comment || "";
-      document.getElementById("quick-comment").value = state.profile.comment || "";
-      document.getElementById("chk-age").checked = Boolean(state.profile.age18);
+      document.getElementById("chk-age").checked = ageVerified;
 
-      document.getElementById("pill-pickup").classList.toggle("active", delivery === "Встреча / Самовывоз");
-      document.getElementById("pill-delivery").classList.toggle("active", delivery === "Доставка");
+      const ageBtn = document.getElementById("header-age-btn");
+      if (ageBtn) ageBtn.classList.toggle("verified", ageVerified);
 
       renderDeliveryAdaptation(delivery);
       renderCart();
@@ -2018,19 +2070,34 @@
       const greeting = nameVal ? `${nameVal}, добро пожаловать в Smokey Panda.` : "Добро пожаловать в Smokey Panda.";
       const cityStatus = cityVal ? ` Текущий город: ${cityVal}.` : "";
       document.getElementById("welcome-box").innerText =
-        `${greeting}${cityStatus} Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».`;
+        `${greeting}${cityStatus} Выбирайте вкусы в витрине — после нажатия «Оформить» откроется окно выбора получения и ввода данных.`;
+    }
+
+    function goToAgeConfirmation() {
+      hapticSelect();
+      switchTab("profile");
+      const row = document.getElementById("age-confirm-row");
+      const chk = document.getElementById("chk-age");
+      if (row) {
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        row.classList.add("highlight-age");
+        setTimeout(() => row.classList.remove("highlight-age"), 2200);
+      }
+      if (chk) {
+        try { chk.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }
+
+    function onAgeCheckboxChange() {
+      state.profile.age18 = document.getElementById("chk-age").checked;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+      document.getElementById("header-age-btn")?.classList.toggle("verified", state.profile.age18);
+      hapticSelect();
     }
 
     function onProfileDeliveryChange() {
       const nextDeliv = document.getElementById("sel-delivery").value;
       renderDeliveryAdaptation(nextDeliv);
-    }
-
-    function setDeliveryMethod(method) {
-      hapticSelect();
-      state.profile.delivery = method;
-      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
-      applyProfileUI();
     }
 
     function showSaveStatus(text) {
@@ -2046,6 +2113,8 @@
       state.profile = {
         name: document.getElementById("inp-name").value.trim(),
         city: document.getElementById("inp-city").value.trim(),
+        tgNick: document.getElementById("inp-tg-nick").value.trim(),
+        address: document.getElementById("inp-address").value.trim(),
         delivery: document.getElementById("sel-delivery").value,
         comment: document.getElementById("inp-comment").value.trim(),
         age18: document.getElementById("chk-age").checked
@@ -2056,29 +2125,28 @@
       showSaveStatus("Сохранено ✓");
     }
 
-    function syncCommentValue(val) {
-      state.profile.comment = val;
-      document.getElementById("inp-comment").value = val;
-      document.getElementById("quick-comment").value = val;
-      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
-    }
-
     function syncCommentFromProfile() {
-      syncCommentValue(document.getElementById("inp-comment").value);
-    }
-
-    function syncCommentFromDrawer() {
-      syncCommentValue(document.getElementById("quick-comment").value);
+      state.profile.comment = document.getElementById("inp-comment").value;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
     }
 
     function setCommentPreset(presetText) {
       hapticSelect();
-      syncCommentValue(presetText);
+      document.getElementById("inp-comment").value = presetText;
+      state.profile.comment = presetText;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
     }
 
     function clearComment() {
       hapticSelect();
-      syncCommentValue("");
+      document.getElementById("inp-comment").value = "";
+      state.profile.comment = "";
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+    }
+
+    function clearModalComment() {
+      hapticSelect();
+      document.getElementById("modal-comment").value = "";
     }
 
     function resetFlips() {
@@ -2370,31 +2438,36 @@
         }
       }
 
-      const deliveryFee = getDeliveryFee(deliveryMethod, totalQty);
-      const grandTotal = itemsSum + deliveryFee;
+      const cartBar = document.getElementById("cart-bar");
+      const cartDrawer = document.getElementById("cart-drawer");
 
-      document.getElementById("cart-total").innerText = formatEur(grandTotal);
+      if (totalQty <= 0) {
+        cartBar.classList.add("hidden");
+        cartDrawer.classList.add("hidden");
+        document.body.classList.remove("has-cart-bar");
+        syncTelegramMainButton(0, 0);
+        return;
+      }
+
+      cartBar.classList.remove("hidden");
+      document.body.classList.add("has-cart-bar");
+
+      const previewFee = getDeliveryFee(deliveryMethod, totalQty);
+      const previewTotal = itemsSum + previewFee;
+
+      document.getElementById("cart-total").innerText = formatEur(previewTotal);
       document.getElementById("cart-qty-badge").innerText = `${totalQty} шт.`;
-      document.getElementById("cart-count").innerText = totalQty > 0
-        ? (deliveryFee > 0
-            ? `Товары: ${formatEur(itemsSum)} + доставка ${formatEur(deliveryFee)}`
-            : `Товары: ${formatEur(itemsSum)} · без доплаты за получение`)
-        : "Корзина пуста";
+      document.getElementById("cart-count").innerText = previewFee > 0
+        ? `Товары: ${formatEur(itemsSum)} + доставка ${formatEur(previewFee)}`
+        : `Товары: ${formatEur(itemsSum)} · самовывоз 0 €`;
 
       const delivLineEl = document.getElementById("cart-delivery-line");
       if (delivLineEl) {
-        delivLineEl.innerHTML = totalQty > 0
-          ? `<span>${escapeHtml(deliveryMethod)}</span><strong>${formatEur(deliveryFee)}</strong>`
-          : "";
+        delivLineEl.innerHTML = `<span>${escapeHtml(deliveryMethod)}</span><strong>${formatEur(previewFee)}</strong>`;
       }
 
-      const checkoutBtn = document.getElementById("web-checkout-btn");
-      checkoutBtn.classList.toggle("empty", totalQty === 0);
-
-      const listEl = document.getElementById("cart-items-list");
-      listEl.innerHTML = lines.length ? lines.join("") : `<div style="color: var(--muted); padding: 6px 0;">Корзина пуста</div>`;
-
-      syncTelegramMainButton(totalQty, grandTotal);
+      document.getElementById("cart-items-list").innerHTML = lines.join("");
+      syncTelegramMainButton(totalQty, previewTotal);
     }
 
     function repeatOrder(orderIndex) {
@@ -2464,6 +2537,8 @@
         <div class="order-item">
           <div><strong>Заказ #${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <span>${escapeHtml(o.delivery || "Встреча / Самовывоз")}</span></div>
           <div>${escapeHtml(o.items.join(", "))}</div>
+          ${o.tgNick ? `<div style="color: var(--muted); font-size: 12px;">Ник: ${escapeHtml(o.tgNick)}</div>` : ""}
+          ${o.address ? `<div style="color: var(--muted); font-size: 12px;">Адрес: ${escapeHtml(o.address)}</div>` : ""}
           ${o.deliveryFeeFormatted ? `<div style="color: var(--muted); font-size: 12px;">Доставка: ${escapeHtml(o.deliveryFeeFormatted)}</div>` : ""}
           ${o.comment ? `<div style="color: var(--muted); font-size: 12px;">Комментарий: ${escapeHtml(o.comment)}</div>` : ""}
           <div class="order-item-footer">
@@ -2496,7 +2571,33 @@
       if (tab === "orders") renderOrders();
     }
 
-    function buildDraftOrder() {
+    function updateModalTotal() {
+      const fee = modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0;
+      document.getElementById("modal-grand-total").innerText = formatEur(modalItemsSum + fee);
+    }
+
+    function selectModalDelivery(method) {
+      hapticSelect();
+      modalDeliveryChoice = method;
+      document.getElementById("modal-deliv-pickup").classList.toggle("active", method === "Встреча / Самовывоз");
+      document.getElementById("modal-deliv-delivery").classList.toggle("active", method === "Доставка");
+
+      const cfg = DELIVERY_PRESETS[method] || DELIVERY_PRESETS["Встреча / Самовывоз"];
+      const tagsEl = document.getElementById("modal-quick-tags");
+      if (tagsEl) {
+        tagsEl.innerHTML = cfg.tags
+          .map((t) => `<button type="button" class="quick-tag-btn" onclick="applyModalCommentTag('${escapeHtml(t)}')">${escapeHtml(t)}</button>`)
+          .join("");
+      }
+      updateModalTotal();
+    }
+
+    function applyModalCommentTag(tagText) {
+      hapticSelect();
+      document.getElementById("modal-comment").value = tagText;
+    }
+
+    function openConfirmModal() {
       const items = [];
       const rawItems = [];
       let itemsSum = 0;
@@ -2515,69 +2616,40 @@
       }
 
       if (!items.length || totalQty <= 0) {
-        return { error: "Сначала добавьте товар в корзину." };
-      }
-
-      const delivery = (state.profile.delivery || "Встреча / Самовывоз").trim();
-      const deliveryFee = getDeliveryFee(delivery, totalQty);
-      const grandTotal = itemsSum + deliveryFee;
-      const comment = (document.getElementById("quick-comment")?.value || state.profile.comment || "").trim();
-
-      return {
-        order: {
-          id: Math.floor(1000 + Math.random() * 9000),
-          date: new Date().toLocaleString("ru-RU"),
-          customerName: state.profile.name || "Не указано",
-          city: state.profile.city || "Не указан",
-          delivery,
-          deliveryFee,
-          deliveryFeeFormatted: formatEur(deliveryFee),
-          itemsSumFormatted: formatEur(itemsSum),
-          comment,
-          tgUser: tg?.initDataUnsafe?.user?.username || "нет username",
-          items,
-          rawItems,
-          total: formatEur(grandTotal)
-        }
-      };
-    }
-
-    function openConfirmModal() {
-      const { order, error } = buildDraftOrder();
-      if (error) {
         hapticNotify("warning");
-        showNotice(error);
+        showNotice("Сначала выберите хотя бы один вкус.");
         return;
       }
 
       if (!state.profile.age18) {
         hapticNotify("warning");
-        showNotice("Подтвердите возраст 18+ во вкладке «Профиль».");
-        switchTab("profile");
+        showNotice("Сначала подтвердите возраст 18+ в профиле.");
+        goToAgeConfirmation();
         return;
       }
 
-      pendingOrder = order;
-      hapticImpact("light");
+      modalItemsSum = itemsSum;
+      const defaultDeliv = state.profile.delivery || "Встреча / Самовывоз";
+      const defaultNick = state.profile.tgNick || (tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "");
 
-      const commentHtml = order.comment
-        ? `<div style="margin-top: 8px; color: var(--muted); font-size: 12px;">Комментарий: <span style="color: var(--text);">${escapeHtml(order.comment)}</span></div>`
-        : "";
-
-      document.getElementById("confirm-details").innerHTML = `
-        <div style="font-weight: 800; margin-bottom: 6px;">Состав (Заказ #${order.id}):</div>
-        <div>${order.items.map((line) => `• ${escapeHtml(line)}`).join("<br>")}</div>
-        <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          Получение: <strong style="color: var(--text);">${escapeHtml(order.delivery)}</strong> (${escapeHtml(order.deliveryFeeFormatted)})
-          ${order.city !== "Не указан" ? ` · <span style="color: var(--text);">${escapeHtml(order.city)}</span>` : ""}
-        </div>
-        ${commentHtml}
-        <div class="confirm-row">
-          <span>К оплате:</span>
-          <strong style="color: var(--pink-bright); font-size: 15px;">${escapeHtml(order.total)}</strong>
-        </div>
+      document.getElementById("confirm-items-summary").innerHTML = `
+        <div style="font-weight: 800; margin-bottom: 4px;">Выбранные вкусы (${totalQty} шт.):</div>
+        <div>${items.map((line) => `• ${escapeHtml(line)}`).join("<br>")}</div>
       `;
 
+      document.getElementById("modal-tg-nick").value = defaultNick;
+      document.getElementById("modal-address").value = state.profile.address || "";
+      document.getElementById("modal-comment").value = state.profile.comment || "";
+
+      pendingOrder = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        items,
+        rawItems,
+        itemsSum
+      };
+
+      selectModalDelivery(defaultDeliv);
+      hapticImpact("light");
       document.getElementById("confirm-modal").classList.remove("hidden");
     }
 
@@ -2611,7 +2683,36 @@
 
     async function submitConfirmedOrder() {
       if (!pendingOrder) return;
-      const order = pendingOrder;
+
+      const tgNickInput = document.getElementById("modal-tg-nick").value.trim();
+      const addressInput = document.getElementById("modal-address").value.trim();
+      const commentInput = document.getElementById("modal-comment").value.trim();
+      const totalQty = pendingOrder.rawItems.reduce((acc, it) => acc + it.qty, 0);
+      const deliveryFee = getDeliveryFee(modalDeliveryChoice, totalQty);
+      const grandTotal = pendingOrder.itemsSum + deliveryFee;
+
+      state.profile.tgNick = tgNickInput;
+      state.profile.address = addressInput;
+      state.profile.comment = commentInput;
+      state.profile.delivery = modalDeliveryChoice;
+      localStorage.setItem("tma_profile", JSON.stringify(state.profile));
+
+      const order = {
+        id: pendingOrder.id,
+        date: new Date().toLocaleString("ru-RU"),
+        customerName: state.profile.name || tg?.initDataUnsafe?.user?.first_name || "Не указано",
+        city: state.profile.city || "Не указан",
+        tgNick: tgNickInput || (tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : ""),
+        address: addressInput,
+        delivery: modalDeliveryChoice,
+        deliveryFee,
+        deliveryFeeFormatted: formatEur(deliveryFee),
+        comment: commentInput,
+        items: pendingOrder.items,
+        rawItems: pendingOrder.rawItems,
+        total: formatEur(grandTotal)
+      };
+
       pendingOrder = null;
 
       order.rawItems.forEach((item) => {
@@ -2627,6 +2728,7 @@
       state.orders.unshift(order);
       localStorage.setItem("tma_orders", JSON.stringify(state.orders));
       state.cart = {};
+      applyProfileUI();
       renderCatalog();
       if (activeTabName === "favorites") renderFavorites();
       renderCart();
@@ -2634,22 +2736,20 @@
       showThanksToast(order);
 
       const tgUserObj = tg?.initDataUnsafe?.user;
-      const customerNameClean = order.customerName && order.customerName !== "Не указано"
-        ? order.customerName
-        : (tgUserObj?.first_name || "Не указано");
-      const customerNickClean = tgUserObj?.username
-        ? `@${tgUserObj.username}`
-        : (order.tgUser && order.tgUser !== "нет username" ? `@${order.tgUser.replace(/^@/, "")}` : "не указан");
+      const nickFormatted = order.tgNick
+        ? (order.tgNick.startsWith("@") ? order.tgNick : `@${order.tgNick}`)
+        : "не указан";
 
       const groupLines = [
         `🧾 <b>НОВЫЙ ЗАКАЗ</b> 🧾`,
         ``,
-        `🧑🏼‍🦱 <b>Имя:</b> ${escapeHtml(customerNameClean)}`,
-        `✍️ <b>Ник:</b> ${escapeHtml(customerNickClean)}`,
-        `🏙 <b>Город:</b> ${escapeHtml(order.city && order.city !== "Не указан" ? order.city : "Не указан")}`,
+        `🧑🏼‍🦱 <b>Имя:</b> ${escapeHtml(order.customerName)}`,
+        `✍️ <b>Ник:</b> ${escapeHtml(nickFormatted)}`,
+        `🏙 <b>Город:</b> ${escapeHtml(order.city)}`,
+        order.address ? `📍 <b>Адрес:</b> ${escapeHtml(order.address)}` : ``,
         ``,
         `✅ <b>Вкусы:</b>`
-      ];
+      ].filter(Boolean);
 
       order.items.forEach((item) => {
         const cleanFlavor = item.replace(/^ELFLIQ\s+/i, "");
@@ -2658,9 +2758,7 @@
 
       groupLines.push(``);
       groupLines.push(`💰 <b>Сумма:</b> ${escapeHtml(order.total)}`);
-      if (order.delivery) {
-        groupLines.push(`🚚 <b>Получение:</b> ${escapeHtml(order.delivery)} (${escapeHtml(order.deliveryFeeFormatted)})`);
-      }
+      groupLines.push(`🚚 <b>Получение:</b> ${escapeHtml(order.delivery)} (${escapeHtml(order.deliveryFeeFormatted)})`);
       if (order.comment) {
         groupLines.push(`💬 <b>Комментарий:</b> ${escapeHtml(order.comment)}`);
       }
@@ -2677,18 +2775,12 @@
         });
 
         if (tgUserObj?.id) {
-          const clientMsg = [
-            `✅ <b>Заказ #${escapeHtml(order.id)} принят!</b>`,
-            ``,
-            `Вы можете посмотреть детали заказа в разделе <b>«Мои заказы»</b> в приложении.`
-          ].join("\n");
-
           await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: tgUserObj.id,
-              text: clientMsg,
+              text: `✅ <b>Заказ #${escapeHtml(order.id)} принят!</b>\n\nВы можете посмотреть детали заказа в разделе <b>«Мои заказы»</b> в приложении.`,
               parse_mode: "HTML"
             })
           });
