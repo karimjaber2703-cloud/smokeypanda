@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smokey Panda — Collection</title>
+  <title>Smokey Panda — Витрина</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -26,7 +26,7 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 180px;
+      padding: 14px 14px 186px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(255, 30, 158, 0.22), transparent 42%),
@@ -57,6 +57,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .logo-badge {
@@ -93,17 +94,20 @@
     .nav-meta {
       font-size: 11px;
       color: var(--muted);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-right {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
-    /* Кнопка канала в виде логотипа Telegram в стиле бренда */
     .tg-brand-btn {
       width: 34px;
       height: 34px;
@@ -144,6 +148,7 @@
       letter-spacing: 0.08em;
       box-shadow: 0 0 12px var(--pink-glow);
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .hero-poster {
@@ -256,7 +261,6 @@
       cursor: pointer;
     }
 
-    /* Панда без рамки и подписей */
     .hero-panda-clean {
       display: flex;
       align-items: center;
@@ -426,6 +430,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+      align-items: stretch;
     }
 
     @media (max-width: 900px) {
@@ -441,42 +446,126 @@
       }
     }
 
-    .card {
-      background: linear-gradient(180deg, #171022 0%, #0d0914 100%);
+    /* 3D-обёртка карточки товара */
+    .card-scene {
+      perspective: 1100px;
+      height: 100%;
+      min-height: 356px;
+    }
+
+    .card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 356px;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-scene.is-flipped .card-3d {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: linear-gradient(180deg, #1a0f24 0%, #0d0814 100%);
       border: 1px solid var(--line);
       padding: 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
+    .card-face-front:hover {
       border-color: var(--pink);
       box-shadow: 0 8px 22px rgba(255, 30, 158, 0.22);
     }
 
-    .card.out-of-stock {
-      opacity: 0.58;
+    .card-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #21112c 0%, #100918 100%);
+      border-color: var(--line-strong);
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-scene.out-of-stock .card-face-front {
+      opacity: 0.62;
+    }
+
+    .card-top-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
     }
 
     .img-box {
       position: relative;
-      background: linear-gradient(160deg, #2b1436 0%, #140e1f 100%);
+      background: linear-gradient(155deg, #2b1028 0%, #140916 58%, #220b1e 100%);
       border: 1px solid rgba(255, 119, 200, 0.22);
       overflow: hidden;
-      height: 158px;
+      height: 156px;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 9px;
+      flex-shrink: 0;
     }
 
     .img-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+
+    /* Слоты под изображения без контура флакона */
+    .img-slot-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 30, 158, 0.28), transparent 65%),
+        linear-gradient(160deg, #260d24 0%, #110814 100%);
+    }
+
+    .img-slot-brand {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--pink-bright);
+      margin-bottom: 4px;
+    }
+
+    .img-slot-title {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fff;
+      text-transform: uppercase;
+      max-width: 150px;
+    }
+
+    .img-slot-sub {
+      margin-top: 5px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
     }
 
     .tag {
@@ -491,6 +580,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       z-index: 2;
+      white-space: nowrap;
     }
 
     .tag.sold {
@@ -502,12 +592,41 @@
       background: #c2185b;
     }
 
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
     .brand-label {
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.1em;
       color: var(--muted);
       text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .info-flip-btn {
+      background: rgba(255, 30, 158, 0.12);
+      color: var(--pink-bright);
+      border: 1px solid rgba(255, 119, 200, 0.36);
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    .info-flip-btn:hover {
+      background: var(--pink);
+      color: #fff;
+      border-color: var(--pink);
     }
 
     .flavor {
@@ -516,8 +635,12 @@
       line-height: 1.25;
       color: #fff;
       text-transform: uppercase;
-      margin: 3px 0 6px;
-      min-height: 34px;
+      margin: 2px 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 32.5px;
     }
 
     .meta {
@@ -527,6 +650,7 @@
       text-transform: uppercase;
       margin-bottom: 8px;
       display: block;
+      margin-top: auto;
     }
 
     .card-footer {
@@ -536,25 +660,31 @@
       gap: 6px;
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: auto;
+      flex-shrink: 0;
     }
 
     .price {
       font-weight: 900;
       font-size: 14px;
       color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .add-btn {
       background: rgba(255, 30, 158, 0.16);
       color: var(--pink-bright);
       border: 1px solid var(--line-strong);
-      padding: 6px 10px;
-      font-size: 11px;
+      padding: 6px 9px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       transition: 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .add-btn:hover {
@@ -573,10 +703,12 @@
     .qty-control {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(255, 30, 158, 0.2);
       border: 1px solid var(--pink);
       padding: 3px 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .qty-btn {
@@ -586,7 +718,7 @@
       font-weight: 900;
       font-size: 14px;
       cursor: pointer;
-      padding: 1px 5px;
+      padding: 1px 4px;
     }
 
     .qty-btn:disabled {
@@ -599,6 +731,79 @@
       font-weight: 800;
       min-width: 14px;
       text-align: center;
+    }
+
+    /* Обратная сторона карточки */
+    .back-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 119, 200, 0.22);
+      flex-shrink: 0;
+    }
+
+    .back-title {
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-transform: uppercase;
+      color: #fff;
+      margin: 0;
+    }
+
+    .back-close-btn {
+      background: rgba(255, 30, 158, 0.18);
+      color: #fff;
+      border: 1px solid var(--line-strong);
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .back-close-btn:hover {
+      background: var(--pink);
+    }
+
+    .back-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .back-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #efe2f7;
+    }
+
+    .back-specs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      font-size: 10.5px;
+      background: rgba(11, 7, 16, 0.65);
+      border: 1px solid rgba(255, 119, 200, 0.18);
+      padding: 7px 8px;
+    }
+
+    .back-spec-line {
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .back-spec-line strong {
+      color: var(--pink-bright);
+      font-weight: 800;
     }
 
     .panel {
@@ -614,6 +819,14 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 10px;
+    }
+
+    .empty-orders-box {
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .profile-panel {
@@ -682,6 +895,7 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 6px;
+      line-height: 1.4;
     }
 
     .save-status {
@@ -689,6 +903,7 @@
       color: var(--ok);
       margin-top: 8px;
       min-height: 16px;
+      font-weight: 700;
     }
 
     .checkbox-row {
@@ -748,7 +963,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 118px;
+      bottom: 122px;
       max-width: 1152px;
       margin: 0 auto;
       background: #140e1d;
@@ -867,10 +1082,28 @@
       gap: 10px;
     }
 
+    .cart-summary-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .cart-sum {
       font-weight: 900;
       font-size: 16px;
       color: var(--pink-bright);
+      white-space: nowrap;
+    }
+
+    .cart-qty-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(255, 30, 158, 0.16);
+      border: 1px solid rgba(255, 119, 200, 0.35);
+      padding: 2px 7px;
+      white-space: nowrap;
     }
 
     .cart-sub {
@@ -878,12 +1111,14 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .cart-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .toggle-cart-btn {
@@ -896,6 +1131,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .checkout-btn {
@@ -909,10 +1145,11 @@
       letter-spacing: 0.08em;
       cursor: pointer;
       box-shadow: 0 0 12px var(--pink-glow);
+      white-space: nowrap;
     }
 
     .checkout-btn.empty {
-      opacity: 0.5;
+      opacity: 0.65;
       box-shadow: none;
     }
 
@@ -1077,9 +1314,9 @@
     <header class="editorial-nav">
       <div class="nav-brand">
         <div class="logo-badge" id="brand-logo">SP</div>
-        <div>
+        <div style="min-width: 0;">
           <div class="nav-title">SMOKEY PANDA</div>
-          <div class="nav-meta" id="city-label">DROP 01 · ГОРОД НЕ УКАЗАН</div>
+          <div class="nav-meta" id="city-label">ГОРОД НЕ УКАЗАН</div>
         </div>
       </div>
       <div class="nav-right">
@@ -1101,15 +1338,15 @@
         <div class="hero-specs">
           <div class="hero-spec-box">
             <div class="hero-spec-label">ФОРМАТ</div>
-            <div class="hero-spec-val">50 MG · 30 ML</div>
+            <div class="hero-spec-val">50 МГ · 30 МЛ</div>
           </div>
           <div class="hero-spec-box">
             <div class="hero-spec-label">ДОСТУП</div>
-            <div class="hero-spec-val">STRICTLY 18+</div>
+            <div class="hero-spec-val">ТОЛЬКО 18+</div>
           </div>
         </div>
         <div class="hero-cta-row">
-          <button type="button" class="hero-btn" onclick="scrollToCatalog()">Смотреть дроп</button>
+          <button type="button" class="hero-btn" onclick="scrollToCatalog()">К каталогу</button>
           <button type="button" class="hero-btn-ghost" onclick="switchTab('profile')">Настроить профиль</button>
         </div>
       </div>
@@ -1118,26 +1355,26 @@
     </section>
 
     <div class="section-bar" id="catalog-section-bar">
-      <h2 class="section-title">NEW COLLECTION</h2>
-      <div class="section-meta">[ SMOKEY PANDA · 17 POSITIONS ]</div>
+      <h2 class="section-title">ВИТРИНА</h2>
+      <div class="section-meta" id="catalog-count-meta">17 ВКУСОВ</div>
     </div>
 
     <div class="controls-row">
       <div class="tabs">
-        <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Витрина (17)</button>
+        <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Витрина</button>
         <button class="tab-btn" id="tab-orders" onclick="switchTab('orders')">Мои заказы</button>
         <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">Профиль</button>
       </div>
       <div class="search-box" id="search-wrapper">
-        <input type="text" id="search-input" placeholder="Поиск вкуса (например, Strawberry, Ice)..." oninput="renderCatalog()" />
+        <input type="text" id="search-input" placeholder="Поиск вкуса (например, Strawberry, Ice)..." oninput="onSearchInput()" />
         <button class="clear-search hidden" id="clear-search-btn" onclick="clearSearch()">✕</button>
       </div>
     </div>
 
     <div class="catalog-subbar" id="catalog-subbar">
       <div class="filter-chips" id="filter-chips">
-        <button class="chip-btn active" data-cat="all" onclick="setCategory('all')">Все (17)</button>
-        <button class="chip-btn" data-cat="ice" onclick="setCategory('ice')">Холодок / Ice</button>
+        <button class="chip-btn active" data-cat="all" onclick="setCategory('all')">Все</button>
+        <button class="chip-btn" data-cat="ice" onclick="setCategory('ice')">Холодок</button>
         <button class="chip-btn" data-cat="fruit" onclick="setCategory('fruit')">Ягоды и фрукты</button>
         <button class="chip-btn" data-cat="drink" onclick="setCategory('drink')">Напитки и мята</button>
       </div>
@@ -1177,20 +1414,14 @@
         <option value="Встреча / Самовывоз">Встреча / Самовывоз</option>
         <option value="Доставка">Доставка</option>
       </select>
-      <div class="field-hint" id="delivery-hint">
-        При самовывозе или встрече удобно указать желаемое время.
-      </div>
+      <div class="field-hint" id="delivery-hint"></div>
 
       <label for="inp-comment">Комментарий по умолчанию</label>
       <div class="input-with-clear">
-        <input type="text" id="inp-comment" placeholder="Район, адрес или удобное время..." oninput="syncCommentFromProfile()" />
+        <input type="text" id="inp-comment" placeholder="Укажите время встречи или адрес..." oninput="syncCommentFromProfile()" />
         <button type="button" class="clear-search" id="clear-profile-comment" onclick="clearComment()" title="Очистить">✕</button>
       </div>
-      <div class="quick-tags">
-        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Сегодня вечером')">Сегодня вечером</button>
-        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Завтра днём')">Завтра днём</button>
-        <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Напишу время в ЛС')">Напишу время в ЛС</button>
-      </div>
+      <div class="quick-tags" id="profile-quick-tags"></div>
 
       <div class="checkbox-row">
         <input type="checkbox" id="chk-age" />
@@ -1214,14 +1445,10 @@
 
     <label for="quick-comment" style="margin-top: 12px;">Комментарий к заказу</label>
     <div class="input-with-clear">
-      <input type="text" id="quick-comment" placeholder="Например, сегодня в 18:00..." oninput="syncCommentFromDrawer()" />
+      <input type="text" id="quick-comment" placeholder="Укажите время встречи или адрес..." oninput="syncCommentFromDrawer()" />
       <button type="button" class="clear-search" onclick="clearComment()" title="Очистить">✕</button>
     </div>
-    <div class="quick-tags">
-      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Сегодня вечером')">Сегодня вечером</button>
-      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Завтра днём')">Завтра днём</button>
-      <button type="button" class="quick-tag-btn" onclick="setCommentPreset('Напишу время в ЛС')">Напишу время в ЛС</button>
-    </div>
+    <div class="quick-tags" id="drawer-quick-tags"></div>
   </div>
 
   <div class="cart-bar">
@@ -1236,7 +1463,10 @@
 
     <div class="cart-bottom-row">
       <div>
-        <div class="cart-sum" id="cart-total">0,00 €</div>
+        <div class="cart-summary-main">
+          <span class="cart-sum" id="cart-total">0,00 €</span>
+          <span class="cart-qty-pill" id="cart-qty-badge">0 шт.</span>
+        </div>
         <div class="cart-sub" id="cart-count">Корзина пуста</div>
       </div>
       <div class="cart-actions">
@@ -1334,9 +1564,23 @@
     }
 
     let activeCategory = "all";
+    let flippedCardIds = new Set();
     let pendingOrder = null;
     let thanksTimer = null;
     let saveStatusTimer = null;
+
+    const DELIVERY_PRESETS = {
+      "Встреча / Самовывоз": {
+        hint: "Выберите удобное время и место встречи или самовывоза — детали можно уточнить в комментарии.",
+        placeholder: "Например, сегодня в 18:30 у центра...",
+        tags: ["Сегодня вечером", "Завтра днём", "По времени встречи"]
+      },
+      "Доставка": {
+        hint: "Укажите район, адрес или удобный временной интервал для доставки.",
+        placeholder: "Район, улица или интервал доставки...",
+        tags: ["Вечерний интервал", "Днём по адресу", "Уточню адрес в ЛС"]
+      }
+    };
 
     function initChannelLink() {
       const linkEl = document.getElementById("channel-link-btn");
@@ -1368,51 +1612,149 @@
       document.getElementById("catalog-section-bar")?.scrollIntoView({ behavior: "smooth" });
     }
 
-    function makeBottleSvg(flavorName, c1 = "#ff1e9e", c2 = "#ff77c8") {
-      const safe = escapeHtml(flavorName);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${c1}" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="#0f0a17" stop-opacity="0.96"/>
-          </linearGradient>
-          <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${c2}"/>
-            <stop offset="100%" stop-color="${c1}"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#g)"/>
-        <rect x="20" y="20" width="360" height="220" fill="none" stroke="${c2}" stroke-width="1" opacity="0.28"/>
-        <rect x="188" y="34" width="24" height="24" rx="4" fill="#241932" stroke="${c2}" stroke-width="1.5"/>
-        <rect x="176" y="56" width="48" height="22" rx="5" fill="url(#cap)"/>
-        <rect x="166" y="78" width="68" height="128" rx="12" fill="#150f20" stroke="${c1}" stroke-width="2.2"/>
-        <rect x="173" y="96" width="54" height="92" rx="6" fill="${c1}" fill-opacity="0.18"/>
-        <text x="200" y="132" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="11" font-weight="900" letter-spacing="1.2">SMOKEY</text>
-        <text x="200" y="146" text-anchor="middle" fill="${c2}" font-family="Arial, sans-serif" font-size="11" font-weight="900" letter-spacing="1.2">PANDA</text>
-        <text x="200" y="168" text-anchor="middle" fill="#e6d8ee" font-family="Arial, sans-serif" font-size="9" font-weight="700">30 ML</text>
-        <text x="200" y="232" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="12" font-weight="800">${safe}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    function renderImageSlotHtml(prod) {
+      const hasPhoto = Boolean(prod.img && !String(prod.img).startsWith("data:image/svg+xml"));
+      const fallbackHtml = `
+        <div class="img-slot-fallback">
+          <span class="img-slot-brand">SMOKEY PANDA · 30 МЛ</span>
+          <span class="img-slot-title">${escapeHtml(prod.flavor)}</span>
+          <span class="img-slot-sub">СЛОТ ПОСТЕРА</span>
+        </div>
+      `;
+
+      if (!hasPhoto) {
+        return fallbackHtml;
+      }
+
+      return `
+        <img
+          src="${escapeHtml(prod.img)}"
+          alt="${escapeHtml(prod.flavor)}"
+          onerror="this.insertAdjacentHTML('afterend', \`${fallbackHtml.replace(/`/g, "\\`")}\`); this.remove();"
+        />
+      `;
     }
 
     const PRODUCTS = [
-      { id: 1,  brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry",        cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 10, img: "./blueberry-sour-raspberry.jpg" },
-      { id: 2,  brand: "ELFLIQ", flavor: "Blue Razz Lemonade",              cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 8,  img: "./blue-razz-lemonade.jpg" },
-      { id: 3,  brand: "ELFLIQ", flavor: "Watermelon",                      cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 6,  img: "./watermelon.jpg" },
-      { id: 4,  brand: "ELFLIQ", flavor: "Peach Ice",                       cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 7,  img: "./peach-ice.jpg" },
-      { id: 5,  brand: "ELFLIQ", flavor: "Kiwi Passion Fruit Guava",        cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ТОП",     stock: 5,  img: "./kiwi-passion-fruit-guava.jpg" },
-      { id: 6,  brand: "ELFLIQ", flavor: "Strawberry Raspberry Cherry Ice", cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 9,  img: "./strawberry-raspberry-cherry-ice.jpg" },
-      { id: 7,  brand: "ELFLIQ", flavor: "Apple Peach",                     cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 4,  img: makeBottleSvg("Apple Peach", "#f0249c", "#ff82cc") },
-      { id: 8,  brand: "ELFLIQ", flavor: "Strawberry Ice",                  cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 10, img: makeBottleSvg("Strawberry Ice", "#ff1e9e", "#ff77c8") },
-      { id: 9,  brand: "ELFLIQ", flavor: "Pink Lemonade",                   cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "ХИТ",     stock: 6,  img: makeBottleSvg("Pink Lemonade", "#ff33aa", "#ff94d2") },
-      { id: 10, brand: "ELFLIQ", flavor: "Grape",                           cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "ТОП",     stock: 5,  img: makeBottleSvg("Grape", "#ff1e9e", "#ff77c8") },
-      { id: 11, brand: "ELFLIQ", flavor: "Sour Apple",                      cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 5,  img: makeBottleSvg("Sour Apple", "#e01e90", "#ff70c4") },
-      { id: 12, brand: "ELFLIQ", flavor: "Cherry Cola",                     cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "НОВИНКА", stock: 2,  img: makeBottleSvg("Cherry Cola", "#d81b60", "#f48fb1") },
-      { id: 13, brand: "ELFLIQ", flavor: "Spearmint",                       cat: "drink", meta: "50 мг · 30 мл", price: 12.0, badge: "FRESH",   stock: 6,  img: makeBottleSvg("Spearmint", "#ec407a", "#f8bbd0") },
-      { id: 14, brand: "ELFLIQ", flavor: "Strawberry Kiwi",                 cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 7,  img: makeBottleSvg("Strawberry Kiwi", "#ff1e9e", "#ff77c8") },
-      { id: 15, brand: "ELFLIQ", flavor: "Strawberry Banana",               cat: "fruit", meta: "50 мг · 30 мл", price: 12.0, badge: "",        stock: 5,  img: makeBottleSvg("Strawberry Banana", "#f52798", "#ff85c8") },
-      { id: 16, brand: "ELFLIQ", flavor: "ElfBull Ice",                     cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ENERGY",  stock: 4,  img: makeBottleSvg("ElfBull Ice", "#ff1788", "#ff6eb4") },
-      { id: 17, brand: "ELFLIQ", flavor: "Pineapple Ice",                   cat: "ice",   meta: "50 мг · 30 мл", price: 12.0, badge: "ICE",     stock: 6,  img: makeBottleSvg("Pineapple Ice", "#ff2ea6", "#ff8ad0") }
+      {
+        id: 1, brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 10,
+        img: "./blueberry-sour-raspberry.jpg",
+        desc: "Яркий микс спелой черники и кисло-сладкой малины с сочным ягодным послевкусием.",
+        cooling: "Лёгкий освежающий фон", profile: "Ягодный, кисло-сладкий"
+      },
+      {
+        id: 2, brand: "ELFLIQ", flavor: "Blue Razz Lemonade", cat: "drink",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 8,
+        img: "./blue-razz-lemonade.jpg",
+        desc: "Игристый лимонад с синей малиной и цитрусовой свежестью для бодрого настроения.",
+        cooling: "Освежающий лимонад", profile: "Ягодно-цитрусовый напиток"
+      },
+      {
+        id: 3, brand: "ELFLIQ", flavor: "Watermelon", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 6,
+        img: "./watermelon.jpg",
+        desc: "Сладкий сочный арбуз с чистым летним вкусом и мягким фруктовым шлейфом.",
+        cooling: "Без выраженного холодка", profile: "Сладкий арбуз"
+      },
+      {
+        id: 4, brand: "ELFLIQ", flavor: "Peach Ice", cat: "ice",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 7,
+        img: "./peach-ice.jpg",
+        desc: "Спелый сладкий персик в сочетании с морозной свежестью на выдохе.",
+        cooling: "Средний холодок", profile: "Персик со льдом"
+      },
+      {
+        id: 5, brand: "ELFLIQ", flavor: "Kiwi Passion Fruit Guava", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 5,
+        img: "./kiwi-passion-fruit-guava.jpg",
+        desc: "Тропическое трио из киви, маракуйи и гуавы с насыщенным экзотическим балансом.",
+        cooling: "Лёгкая прохлада", profile: "Тропические фрукты"
+      },
+      {
+        id: 6, brand: "ELFLIQ", flavor: "Strawberry Raspberry Cherry Ice", cat: "ice",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 9,
+        img: "./strawberry-raspberry-cherry-ice.jpg",
+        desc: "Глубокий ягодный микс клубники, малины и вишни, усиленный прохладной нотой.",
+        cooling: "Освежающий холодок", profile: "Ягоды и вишня со льдом"
+      },
+      {
+        id: 7, brand: "ELFLIQ", flavor: "Apple Peach", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4,
+        img: "./apple-peach.jpg",
+        desc: "Хрустящее яблоко и нежный бархатистый персик в сбалансированном фруктовом дуэте.",
+        cooling: "Мягкий без холодка", profile: "Яблоко и персик"
+      },
+      {
+        id: 8, brand: "ELFLIQ", flavor: "Strawberry Ice", cat: "ice",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 10,
+        img: "./strawberry-ice.jpg",
+        desc: "Сладкая садовая клубника с чистым прохладным акцентом на каждом вдохе.",
+        cooling: "Средний холодок", profile: "Клубника со льдом"
+      },
+      {
+        id: 9, brand: "ELFLIQ", flavor: "Pink Lemonade", cat: "drink",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 6,
+        img: "./pink-lemonade.jpg",
+        desc: "Розовый лимонад с ягодной кислинкой и цитрусовой свежестью.",
+        cooling: "Освежающий напиток", profile: "Ягодный лимонад"
+      },
+      {
+        id: 10, brand: "ELFLIQ", flavor: "Grape", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 5,
+        img: "./grape.jpg",
+        desc: "Насыщенный тёмный виноград с глубоким сладким вкусом и плотным ароматом.",
+        cooling: "Лёгкая прохлада", profile: "Тёмный виноград"
+      },
+      {
+        id: 11, brand: "ELFLIQ", flavor: "Sour Apple", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 5,
+        img: "./sour-apple.jpg",
+        desc: "Бодрящее зелёное яблоко с выраженной освежающей кислинкой.",
+        cooling: "Лёгкий освежающий акцент", profile: "Кислое яблоко"
+      },
+      {
+        id: 12, brand: "ELFLIQ", flavor: "Cherry Cola", cat: "drink",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Новинка", stock: 2,
+        img: "./cherry-cola.jpg",
+        desc: "Классическая кола со спелой вишней и пряным карамельным оттенком.",
+        cooling: "Лёгкая шипучая прохлада", profile: "Вишнёвая кола"
+      },
+      {
+        id: 13, brand: "ELFLIQ", flavor: "Spearmint", cat: "drink",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Мята", stock: 6,
+        img: "./spearmint.jpg",
+        desc: "Чистая садовая мята без приторности — свежий и ровный вкус на каждый день.",
+        cooling: "Свежая мята", profile: "Классическая мята"
+      },
+      {
+        id: 14, brand: "ELFLIQ", flavor: "Strawberry Kiwi", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 7,
+        img: "./strawberry-kiwi.jpg",
+        desc: "Сладкая клубника в паре с сочным киви с лёгкой фруктовой кислинкой.",
+        cooling: "Без холодка", profile: "Клубника и киви"
+      },
+      {
+        id: 15, brand: "ELFLIQ", flavor: "Strawberry Banana", cat: "fruit",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 5,
+        img: "./strawberry-banana.jpg",
+        desc: "Мягкое сочетание спелого банана и сладкой клубники с десертной гладкостью.",
+        cooling: "Без холодка", profile: "Клубника и банан"
+      },
+      {
+        id: 16, brand: "ELFLIQ", flavor: "ElfBull Ice", cat: "ice",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Энерджи", stock: 4,
+        img: "./elfbull-ice.jpg",
+        desc: "Яркий вкус энергетического напитка с бодрящим холодком на финише.",
+        cooling: "Выраженный холодок", profile: "Энергетик со льдом"
+      },
+      {
+        id: 17, brand: "ELFLIQ", flavor: "Pineapple Ice", cat: "ice",
+        meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 6,
+        img: "./pineapple-ice.jpg",
+        desc: "Сочный тропический ананас с освежающим холодком.",
+        cooling: "Средний холодок", profile: "Ананас со льдом"
+      }
     ];
 
     const state = {
@@ -1436,7 +1778,7 @@
       const heroPanda = document.getElementById("hero-panda-box");
 
       if (topLogo && HEADER_LOGO_URL) {
-        topLogo.innerHTML = `<img src="${escapeHtml(HEADER_LOGO_URL)}" alt="Smokey Panda Logo" onerror="this.remove(); document.getElementById('brand-logo').innerText='SP';" />`;
+        topLogo.innerHTML = `<img src="${escapeHtml(HEADER_LOGO_URL)}" alt="Smokey Panda" onerror="this.remove(); document.getElementById('brand-logo').innerText='SP';" />`;
       }
 
       if (heroPanda && HERO_PANDA_URL) {
@@ -1444,18 +1786,33 @@
       }
     }
 
-    function updateDeliveryHint(delivery) {
+    function renderDeliveryAdaptation(delivery) {
+      const cfg = DELIVERY_PRESETS[delivery] || DELIVERY_PRESETS["Встреча / Самовывоз"];
       const hintEl = document.getElementById("delivery-hint");
-      if (!hintEl) return;
-      hintEl.innerText = delivery === "Доставка"
-        ? "При доставке укажите в комментарии район, адрес или ориентир."
-        : "При самовывозе или встрече удобно указать желаемое время.";
+      const inpComment = document.getElementById("inp-comment");
+      const quickComment = document.getElementById("quick-comment");
+      const profileTags = document.getElementById("profile-quick-tags");
+      const drawerTags = document.getElementById("drawer-quick-tags");
+
+      if (hintEl) hintEl.innerText = cfg.hint;
+      if (inpComment) inpComment.placeholder = cfg.placeholder;
+      if (quickComment) quickComment.placeholder = cfg.placeholder;
+
+      const tagsHtml = cfg.tags
+        .map((t) => `<button type="button" class="quick-tag-btn" onclick="setCommentPreset('${escapeHtml(t)}')">${escapeHtml(t)}</button>`)
+        .join("");
+
+      if (profileTags) profileTags.innerHTML = tagsHtml;
+      if (drawerTags) drawerTags.innerHTML = tagsHtml;
     }
 
     function applyProfileUI() {
       const delivery = state.profile.delivery || "Встреча / Самовывоз";
-      document.getElementById("inp-name").value = state.profile.name || "";
-      document.getElementById("inp-city").value = state.profile.city || "";
+      const nameVal = (state.profile.name || "").trim();
+      const cityVal = (state.profile.city || "").trim();
+
+      document.getElementById("inp-name").value = nameVal;
+      document.getElementById("inp-city").value = cityVal;
       document.getElementById("sel-delivery").value = delivery;
       document.getElementById("inp-comment").value = state.profile.comment || "";
       document.getElementById("quick-comment").value = state.profile.comment || "";
@@ -1464,19 +1821,22 @@
       document.getElementById("pill-pickup").classList.toggle("active", delivery === "Встреча / Самовывоз");
       document.getElementById("pill-delivery").classList.toggle("active", delivery === "Доставка");
 
-      updateDeliveryHint(delivery);
+      renderDeliveryAdaptation(delivery);
 
-      const cityPart = state.profile.city ? state.profile.city.toUpperCase() : "ГОРОД НЕ УКАЗАН";
-      document.getElementById("city-label").innerText = `DROP 01 · ${cityPart}`;
+      const headerParts = [];
+      if (nameVal) headerParts.push(nameVal.toUpperCase());
+      headerParts.push(cityVal ? cityVal.toUpperCase() : "ГОРОД НЕ УКАЗАН");
+      document.getElementById("city-label").innerText = headerParts.join(" · ");
 
-      const namePart = state.profile.name ? `${state.profile.name}, добро пожаловать в Smokey Panda.` : "Добро пожаловать в Smokey Panda.";
+      const greeting = nameVal ? `${nameVal}, добро пожаловать в Smokey Panda.` : "Добро пожаловать в Smokey Panda.";
+      const cityStatus = cityVal ? ` Текущий город: ${cityVal}.` : "";
       document.getElementById("welcome-box").innerText =
-        `${namePart} Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».`;
+        `${greeting}${cityStatus} Собирайте заказ в витрине — после подтверждения заказ уходит в обработку, а история сохраняется в «Моих заказах».`;
     }
 
     function onProfileDeliveryChange() {
       const nextDeliv = document.getElementById("sel-delivery").value;
-      updateDeliveryHint(nextDeliv);
+      renderDeliveryAdaptation(nextDeliv);
     }
 
     function setDeliveryMethod(method) {
@@ -1492,7 +1852,7 @@
       if (saveStatusTimer) clearTimeout(saveStatusTimer);
       saveStatusTimer = setTimeout(() => {
         el.innerText = "";
-      }, 3000);
+      }, 3200);
     }
 
     function saveProfile() {
@@ -1506,7 +1866,7 @@
       localStorage.setItem("tma_profile", JSON.stringify(state.profile));
       applyProfileUI();
       hapticNotify("success");
-      showSaveStatus("Настройки сохранены ✓");
+      showSaveStatus("Сохранено ✓");
     }
 
     function syncCommentValue(val) {
@@ -1534,18 +1894,40 @@
       syncCommentValue("");
     }
 
+    function resetFlips() {
+      flippedCardIds.clear();
+    }
+
+    function toggleCardFlip(id, event) {
+      if (event) event.stopPropagation();
+      hapticSelect();
+      if (flippedCardIds.has(id)) {
+        flippedCardIds.delete(id);
+      } else {
+        flippedCardIds.add(id);
+      }
+      renderCatalog();
+    }
+
     function setCategory(cat) {
       hapticSelect();
       activeCategory = cat;
+      resetFlips();
       document.querySelectorAll(".chip-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.cat === cat);
       });
       renderCatalog();
     }
 
+    function onSearchInput() {
+      resetFlips();
+      renderCatalog();
+    }
+
     function clearSearch() {
       const inp = document.getElementById("search-input");
       inp.value = "";
+      resetFlips();
       renderCatalog();
     }
 
@@ -1562,6 +1944,13 @@
         return matchesCat && matchesQuery;
       });
 
+      const metaEl = document.getElementById("catalog-count-meta");
+      if (metaEl) {
+        metaEl.innerText = filtered.length === PRODUCTS.length
+          ? `${PRODUCTS.length} ВКУСОВ`
+          : `НАЙДЕНО: ${filtered.length} ИЗ ${PRODUCTS.length}`;
+      }
+
       if (!filtered.length) {
         box.innerHTML = `<div class="panel" style="grid-column: 1 / -1;">Вкус не найден. Попробуйте другой фильтр или запрос.</div>`;
         return;
@@ -1570,7 +1959,7 @@
       box.innerHTML = filtered.map((p) => {
         const qty = state.cart[p.id] || 0;
         const inStock = p.stock > 0;
-        const fallbackSvg = makeBottleSvg(p.flavor, "#ff1e9e", "#ff77c8");
+        const isFlipped = flippedCardIds.has(p.id);
 
         let badgeHtml = "";
         if (!inStock) {
@@ -1578,46 +1967,73 @@
         } else if (p.stock <= 2) {
           badgeHtml = `<span class="tag low">ОСТАЛОСЬ ${p.stock} ШТ.</span>`;
         } else if (p.badge) {
-          badgeHtml = `<span class="tag">${p.badge}</span>`;
+          badgeHtml = `<span class="tag">${escapeHtml(p.badge)}</span>`;
         }
 
         let actionHtml = "";
         if (!inStock) {
-          actionHtml = `<button class="add-btn" disabled>Sold out</button>`;
+          actionHtml = `<button class="add-btn" disabled>Нет в наличии</button>`;
         } else if (qty > 0) {
           const maxReached = qty >= p.stock ? "disabled" : "";
           actionHtml = `
-            <div class="qty-control">
-              <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+            <div class="qty-control" onclick="event.stopPropagation()">
+              <button class="qty-btn" onclick="changeQty(${p.id}, -1, event)">−</button>
               <span class="qty-val">${qty}</span>
-              <button class="qty-btn" onclick="changeQty(${p.id}, 1)" ${maxReached}>+</button>
+              <button class="qty-btn" onclick="changeQty(${p.id}, 1, event)" ${maxReached}>+</button>
             </div>
           `;
         } else {
-          actionHtml = `<button class="add-btn" onclick="changeQty(${p.id}, 1)">+ В корзину</button>`;
+          actionHtml = `<button class="add-btn" onclick="changeQty(${p.id}, 1, event)">+ В корзину</button>`;
         }
 
         return `
-          <div class="card ${inStock ? "" : "out-of-stock"}">
-            <div>
-              <div class="img-box">
-                ${badgeHtml}
-                <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.flavor)}" onerror="this.onerror=null; this.src='${escapeHtml(fallbackSvg)}';" />
+          <div class="card-scene ${inStock ? "" : "out-of-stock"} ${isFlipped ? "is-flipped" : ""}">
+            <div class="card-3d">
+              <div class="card-face card-face-front">
+                <div class="card-top-content">
+                  <div class="img-box">
+                    ${badgeHtml}
+                    ${renderImageSlotHtml(p)}
+                  </div>
+                  <div class="card-header-row">
+                    <span class="brand-label">${escapeHtml(p.brand)}</span>
+                    <button type="button" class="info-flip-btn" onclick="toggleCardFlip(${p.id}, event)">Описание</button>
+                  </div>
+                  <div class="flavor" title="${escapeHtml(p.flavor)}">${escapeHtml(p.flavor)}</div>
+                  <span class="meta">${escapeHtml(p.meta)}</span>
+                </div>
+                <div class="card-footer">
+                  <span class="price">${formatEur(p.price)}</span>
+                  ${actionHtml}
+                </div>
               </div>
-              <div class="brand-label">${escapeHtml(p.brand)}</div>
-              <div class="flavor">${escapeHtml(p.flavor)}</div>
-              <span class="meta">${escapeHtml(p.meta)}</span>
-            </div>
-            <div class="card-footer">
-              <span class="price">${formatEur(p.price)}</span>
-              ${actionHtml}
+
+              <div class="card-face card-face-back">
+                <div class="back-header">
+                  <h4 class="back-title">${escapeHtml(p.flavor)}</h4>
+                  <button type="button" class="back-close-btn" onclick="toggleCardFlip(${p.id}, event)">Назад</button>
+                </div>
+                <div class="back-body">
+                  <p class="back-desc">${escapeHtml(p.desc || "Насыщенный вкус линейки Smokey Panda.")}</p>
+                  <div class="back-specs">
+                    <div class="back-spec-line"><strong>Объём / крепость:</strong> ${escapeHtml(p.meta)}</div>
+                    <div class="back-spec-line"><strong>Профиль:</strong> ${escapeHtml(p.profile || "Фруктово-ягодный")}</div>
+                    <div class="back-spec-line"><strong>Холодок:</strong> ${escapeHtml(p.cooling || "Умеренный")}</div>
+                  </div>
+                </div>
+                <div class="card-footer">
+                  <span class="price">${formatEur(p.price)}</span>
+                  ${actionHtml}
+                </div>
+              </div>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function changeQty(id, delta) {
+    function changeQty(id, delta, event) {
+      if (event) event.stopPropagation();
       const prod = PRODUCTS.find((p) => p.id === id);
       if (!prod) return;
 
@@ -1650,7 +2066,7 @@
     function syncTelegramMainButton(totalQty, totalSum) {
       if (!tg || !tg.MainButton) return;
       if (totalQty > 0) {
-        tg.MainButton.setText(`Оформить заказ · ${formatEur(totalSum)}`);
+        tg.MainButton.setText(`Оформить · ${totalQty} шт. · ${formatEur(totalSum)}`);
         tg.MainButton.color = "#ff1e9e";
         tg.MainButton.textColor = "#ffffff";
         tg.MainButton.show();
@@ -1678,19 +2094,20 @@
                 <div style="color: var(--muted); font-size: 11px;">${formatEur(prod.price)} за шт.</div>
               </div>
               <div class="qty-control">
-                <button class="qty-btn" onclick="changeQty(${prod.id}, -1)">−</button>
+                <button class="qty-btn" onclick="changeQty(${prod.id}, -1, event)">−</button>
                 <span class="qty-val">${qty}</span>
-                <button class="qty-btn" onclick="changeQty(${prod.id}, 1)" ${maxReached}>+</button>
+                <button class="qty-btn" onclick="changeQty(${prod.id}, 1, event)" ${maxReached}>+</button>
               </div>
-              <div style="font-weight: 800; color: var(--pink-bright);">${formatEur(lineSum)}</div>
+              <div style="font-weight: 800; color: var(--pink-bright); white-space: nowrap;">${formatEur(lineSum)}</div>
             </div>
           `);
         }
       }
 
       document.getElementById("cart-total").innerText = formatEur(totalSum);
+      document.getElementById("cart-qty-badge").innerText = `${totalQty} шт.`;
       document.getElementById("cart-count").innerText =
-        totalQty > 0 ? `Позиций в корзине: ${totalQty}` : "Корзина пуста";
+        totalQty > 0 ? `Выбрано позиций: ${totalQty} шт.` : "Корзина пуста";
 
       const checkoutBtn = document.getElementById("web-checkout-btn");
       checkoutBtn.classList.toggle("empty", totalQty === 0);
@@ -1755,7 +2172,12 @@
       clearBtn.classList.toggle("hidden", state.orders.length === 0);
 
       if (!state.orders.length) {
-        box.innerHTML = "Пока заказов нет.";
+        box.innerHTML = `
+          <div class="empty-orders-box">
+            <div style="color: var(--muted); font-size: 13px;">Пока заказов нет. Перейдите в витрину, чтобы выбрать вкусы.</div>
+            <button type="button" class="hero-btn" onclick="switchTab('catalog')">Перейти в витрину</button>
+          </div>
+        `;
         return;
       }
       box.innerHTML = state.orders.map((o, idx) => `
@@ -1776,6 +2198,7 @@
 
     function switchTab(tab) {
       hapticSelect();
+      resetFlips();
       ["catalog", "orders", "profile"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
@@ -1785,6 +2208,7 @@
       document.getElementById("catalog-subbar").classList.toggle("hidden", !isCatalog);
       document.getElementById("hero-section").classList.toggle("hidden", !isCatalog);
       document.getElementById("catalog-section-bar").classList.toggle("hidden", !isCatalog);
+      if (isCatalog) renderCatalog();
       if (tab === "orders") renderOrders();
     }
 
@@ -1803,7 +2227,7 @@
       }
 
       if (!items.length) {
-        return { error: "Корзина пуста. Добавьте товар." };
+        return { error: "Сначала добавьте товар в корзину." };
       }
 
       const delivery = (state.profile.delivery || "Встреча / Самовывоз").trim();
@@ -1826,17 +2250,17 @@
     }
 
     function openConfirmModal() {
-      if (!state.profile.age18) {
-        hapticNotify("warning");
-        showNotice("Подтвердите возраст 18+ во вкладке «Профиль».");
-        switchTab("profile");
-        return;
-      }
-
       const { order, error } = buildDraftOrder();
       if (error) {
         hapticNotify("warning");
         showNotice(error);
+        return;
+      }
+
+      if (!state.profile.age18) {
+        hapticNotify("warning");
+        showNotice("Подтвердите возраст 18+ во вкладке «Профиль».");
+        switchTab("profile");
         return;
       }
 
