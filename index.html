@@ -107,7 +107,7 @@
       flex-shrink: 0;
     }
 
-    .tg-brand-btn {
+    .icon-circle-btn {
       width: 34px;
       height: 34px;
       border-radius: 50%;
@@ -124,17 +124,23 @@
       transition: 0.15s ease;
     }
 
-    .tg-brand-btn:hover {
+    .icon-circle-btn:hover,
+    .icon-circle-btn.active {
       background: var(--pink);
       color: #fff;
-      transform: translateY(-1px);
     }
 
-    .tg-brand-btn svg {
+    .icon-circle-btn.tg-btn svg {
       width: 16px;
       height: 16px;
       fill: currentColor;
       transform: translateX(-1px);
+    }
+
+    .icon-circle-btn.profile-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
     }
 
     .badge-18 {
@@ -252,19 +258,29 @@
       cursor: pointer;
     }
 
+    /* Статичная, ровно выровненная панда без анимаций и сдвигов */
     .hero-panda-clean {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0;
       position: relative;
       z-index: 1;
+      transform: none !important;
+      animation: none !important;
     }
 
     .hero-panda-clean img {
+      display: block;
       width: 100%;
       max-width: 240px;
       height: auto;
-      display: block;
+      margin: 0 auto;
+      object-fit: contain;
+      transform: none !important;
+      animation: none !important;
       filter: drop-shadow(0 10px 24px rgba(255, 30, 158, 0.25));
     }
 
@@ -405,23 +421,6 @@
       background: rgba(255, 30, 158, 0.22);
       color: #fff;
       border-color: var(--pink);
-    }
-
-    .info-channel-btn {
-      background: rgba(255, 30, 158, 0.14);
-      color: #fff;
-      border: 1px solid var(--line-strong);
-      padding: 7px 13px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .info-channel-btn:hover {
-      background: var(--pink);
     }
 
     .grid {
@@ -1423,7 +1422,12 @@
         </div>
       </div>
       <div class="nav-right">
-        <button type="button" class="tg-brand-btn" onclick="openChannelModal()" aria-label="Telegram-канал" title="Telegram-канал">
+        <button type="button" class="icon-circle-btn profile-btn" id="header-profile-btn" onclick="switchTab('profile')" aria-label="Профиль" title="Профиль">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5zm0 2.2c-4.35 0-8 2.15-8 4.8v1.5h16V19c0-2.65-3.65-4.8-8-4.8z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-circle-btn tg-btn" onclick="openChannelModal()" aria-label="Telegram-канал" title="Telegram-канал">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21.4 4.1c.3-.1.6 0 .8.2.2.2.3.5.2.8l-3.1 14.7c-.1.4-.4.7-.8.8-.2 0-.4 0-.6-.1l-4.5-3.3-2.2 2.1c-.2.2-.5.3-.8.3-.2 0-.3 0-.5-.1-.4-.2-.6-.6-.6-1v-3.5l8.8-8c.2-.2.2-.5 0-.7-.2-.2-.5-.2-.7 0l-10.9 6.9-4.3-1.4c-.4-.1-.7-.5-.7-.9 0-.4.2-.8.6-1L21.4 4.1z"/>
           </svg>
@@ -1459,7 +1463,7 @@
 
     <div class="section-bar" id="catalog-section-bar">
       <h2 class="section-title">ВИТРИНА</h2>
-      <div class="section-meta" id="catalog-count-meta">17 ВКУСОВ</div>
+      <div class="section-meta" id="catalog-count-meta">18 ВКУСОВ</div>
     </div>
 
     <div class="controls-row">
@@ -1482,9 +1486,6 @@
         <button type="button" class="chip-btn" data-cat="fruit" onclick="setCategory('fruit')">Ягоды и фрукты</button>
         <button type="button" class="chip-btn" data-cat="drink" onclick="setCategory('drink')">Напитки и мята</button>
       </div>
-      <button type="button" class="info-channel-btn" onclick="openChannelModal()">
-        Telegram-канал и инфо
-      </button>
     </div>
 
     <div id="view-catalog" class="grid"></div>
@@ -2484,6 +2485,7 @@
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
+      document.getElementById("header-profile-btn")?.classList.toggle("active", tab === "profile");
       const isCatalog = tab === "catalog";
       document.getElementById("search-wrapper").classList.toggle("hidden", !isCatalog);
       document.getElementById("catalog-subbar").classList.toggle("hidden", !isCatalog);
@@ -2708,4 +2710,4 @@
     renderCart();
   </script>
 </body>
-</html>s
+</html>
