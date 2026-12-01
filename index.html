@@ -1375,6 +1375,8 @@
     const TARGET_CHAT_ID = -5368769949;
     const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbxGunlcAsRQeTwYB4GRdm77IeKJgDk9i93xhonDhmqmBUQASidPhGi9AyuymQvrxjPgSw/exec";
     const DELIVERY_FEE = 5.0;
+    const BRAND_LOGO_SRC = "./logo.png";
+    const HERO_PANDA_SRC = "./panda-hero.png";
 
     const PRODUCTS = [
       { id: 1, brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 10, img: "./blueberry-sour-raspberry.jpg", desc: "Яркий микс спелой черники и кисло-сладкой малины.", cooling: "Лёгкий освежающий фон", profile: "Ягодный, кисло-сладкий" },
@@ -1412,6 +1414,18 @@
     function showNotice(msg) {
       if (tg && tg.showAlert) tg.showAlert(msg);
       else alert(msg);
+    }
+
+    function renderBrandAssets() {
+      const logoEl = document.getElementById("brand-logo");
+      if (logoEl) {
+        logoEl.innerHTML = `<img src="${escapeHtml(BRAND_LOGO_SRC)}" alt="Smokey Panda" onerror="this.remove(); document.getElementById('brand-logo').textContent='SP';" />`;
+      }
+
+      const pandaBox = document.getElementById("hero-panda-box");
+      if (pandaBox) {
+        pandaBox.innerHTML = `<img src="${escapeHtml(HERO_PANDA_SRC)}" alt="Smokey Panda" onerror="this.style.display='none';" />`;
+      }
     }
 
     const savedProfile = JSON.parse(localStorage.getItem("tma_profile") || "null") || {};
@@ -1883,30 +1897,60 @@
       document.getElementById("modal-deliv-pickup").classList.toggle("active", method === "Встреча / Самовывоз");
       document.getElementById("modal-deliv-delivery").classList.toggle("active", method === "Доставка");
       const fee = method === "Доставка" ? DELIVERY_FEE : 0;
+      const feeEl = document.getElementById("modal-delivery-fee-label");
+      if (feeEl) feeEl.innerText = formatEur(fee);
       document.getElementById("modal-grand-total").innerText = formatEur(modalItemsSum + fee);
     }
 
     function showConfirmModalNow() {
-      const items = [], rawItems = [];
-      let sum = 0, qtyTotal = 0;
+      const items = [];
+      const rawItems = [];
+      let sum = 0;
+      let qtyTotal = 0;
+
       for (const [id, rawQty] of Object.entries(state.cart)) {
         const prod = PRODUCTS.find((p) => p.id === Number(id));
         if (prod && prod.stock > 0 && rawQty > 0) {
           const qty = Math.min(prod.stock, rawQty);
-          items.push(`${prod.brand} ${prod.flavor} x${qty}`);
+          const linePrice = prod.price * qty;
+          items.push(`${prod.brand} ${prod.flavor} (${prod.meta}) x${qty} — ${formatEur(linePrice)}`);
           rawItems.push({ id: prod.id, qty });
-          sum += prod.price * qty;
+          sum += linePrice;
           qtyTotal += qty;
         }
       }
+
       if (!items.length) return;
+
       modalItemsSum = sum;
-      pendingOrder = { id: Math.floor(1000 + Math.random() * 9000), items, rawItems, itemsSum: sum };
-      document.getElementById("confirm-items-summary").innerHTML = items.map((l) => `• ${escapeHtml(l)}`).join("<br>");
+      pendingOrder = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        items,
+        rawItems,
+        itemsSum: sum,
+        qtyTotal
+      };
+
+      const defaultDelivery = state.profile.delivery || "Встреча / Самовывоз";
+      const defaultFee = defaultDelivery === "Доставка" ? DELIVERY_FEE : 0;
+
+      document.getElementById("confirm-items-summary").innerHTML = `
+        <div style="margin-bottom: 8px; font-weight: 800; color: #fff;">Товары (${qtyTotal} шт.):</div>
+        ${items.map((l) => `<div>• ${escapeHtml(l)}</div>`).join("")}
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between;">
+          <span>Сумма товаров:</span>
+          <strong>${formatEur(sum)}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+          <span>Получение (${escapeHtml(defaultDelivery)}):</span>
+          <strong id="modal-delivery-fee-label">${formatEur(defaultFee)}</strong>
+        </div>
+      `;
+
       document.getElementById("modal-tg-nick").value = state.profile.tgNick || "";
       document.getElementById("modal-address").value = state.profile.address || "";
       document.getElementById("modal-comment").value = state.profile.comment || "";
-      selectModalDelivery(state.profile.delivery || "Встреча / Самовывоз");
+      selectModalDelivery(defaultDelivery);
       document.getElementById("confirm-modal").classList.remove("hidden");
       syncTelegramMainButton(0, 0);
     }
@@ -1925,10 +1969,16 @@
 
     async function submitConfirmedOrder() {
       if (!pendingOrder) return;
+
+      const tgUser = tg?.initDataUnsafe?.user;
+      const clientChatId = tgUser?.id ? String(tgUser.id) : "";
+      const deliveryFee = modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0;
+      const grandTotalNum = pendingOrder.itemsSum + deliveryFee;
+
       const order = {
         id: pendingOrder.id,
         date: new Date().toLocaleString("ru-RU"),
-        customerName: state.profile.name || tg?.initDataUnsafe?.user?.first_name || "Не указано",
+        customerName: state.profile.name || tgUser?.first_name || "Не указано",
         city: state.profile.city || "Не указан",
         tgNick: document.getElementById("modal-tg-nick").value.trim(),
         address: document.getElementById("modal-address").value.trim(),
@@ -1936,13 +1986,16 @@
         delivery: modalDeliveryChoice,
         items: pendingOrder.items,
         rawItems: pendingOrder.rawItems,
-        total: formatEur(pendingOrder.itemsSum + (modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0))
+        total: formatEur(grandTotalNum)
       };
+
       pendingOrder = null;
+
       order.rawItems.forEach((it) => {
         const p = PRODUCTS.find((x) => x.id === it.id);
         if (p) p.stock = Math.max(0, p.stock - it.qty);
       });
+
       state.orders.unshift(order);
       localStorage.setItem("tma_orders", JSON.stringify(state.orders));
       state.cart = {};
@@ -1950,7 +2003,24 @@
       renderCatalog();
       renderCart();
       renderOrders();
+
       await syncDeductStock(order.rawItems);
+
+      const shopText = [
+        `🧾 <b>НОВЫЙ ЗАКАЗ #${order.id}</b>`,
+        `🕒 ${escapeHtml(order.date)}`,
+        `🧑🏼‍🦱 <b>Имя:</b> ${escapeHtml(order.customerName)}`,
+        `🏙 <b>Город:</b> ${escapeHtml(order.city)}`,
+        order.tgNick ? `👤 <b>Ник:</b> ${escapeHtml(order.tgNick)}` : "",
+        `🚚 <b>Получение:</b> ${escapeHtml(order.delivery)}`,
+        order.address ? `📍 <b>Адрес / встреча:</b> ${escapeHtml(order.address)}` : "",
+        order.comment ? `💬 <b>Комментарий:</b> ${escapeHtml(order.comment)}` : "",
+        ``,
+        `<b>Состав заказа:</b>`,
+        ...order.items.map((x) => `• ${escapeHtml(x)}`),
+        ``,
+        `💶 <b>Итого: ${escapeHtml(order.total)}</b>`
+      ].filter(Boolean).join("\n");
 
       try {
         await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
@@ -1958,12 +2028,44 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: TARGET_CHAT_ID,
-            text: `🧾 <b>НОВЫЙ ЗАКАЗ #${order.id}</b>\nИмя: ${escapeHtml(order.customerName)}\nВкусы: ${escapeHtml(order.items.join(", "))}\nИтого: ${escapeHtml(order.total)}`,
+            text: shopText,
             parse_mode: "HTML"
           })
         });
-      } catch (err) { console.error(err); }
-      showNotice(`Заказ #${order.id} оформлен!`);
+      } catch (err) {
+        console.error("Ошибка отправки заказа в чат магазина:", err);
+      }
+
+      if (clientChatId) {
+        const clientText = [
+          `✅ <b>Заказ #${order.id} оформлен!</b>`,
+          ``,
+          `<b>Состав заказа:</b>`,
+          ...order.items.map((x) => `• ${escapeHtml(x)}`),
+          ``,
+          `🚚 Способ получения: ${escapeHtml(order.delivery)}`,
+          order.address ? `📍 Адрес / место встречи: ${escapeHtml(order.address)}` : "",
+          `💶 К оплате: <b>${escapeHtml(order.total)}</b>`,
+          ``,
+          `Мы свяжемся с вами и уточним детали.`
+        ].filter(Boolean).join("\n");
+
+        try {
+          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: clientChatId,
+              text: clientText,
+              parse_mode: "HTML"
+            })
+          });
+        } catch (err) {
+          console.error("Ошибка отправки подтверждения в личку клиенту:", err);
+        }
+      }
+
+      showNotice(`Заказ #${order.id} оформлен! Подтверждение отправлено.`);
     }
 
     function renderOrders() {
@@ -2018,6 +2120,7 @@
 
     if (tg && tg.MainButton) tg.MainButton.onClick(openConfirmModal);
     document.getElementById("fav-tab-count").innerText = String(state.favorites.length);
+    renderBrandAssets();
     applyProfileUI();
     renderCatalog();
     renderFavorites();
