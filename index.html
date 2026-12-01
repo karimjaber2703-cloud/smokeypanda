@@ -1692,6 +1692,7 @@
     const CHANNEL_URL = "https://t.me/+ULYYOP2kEOUxOTcy";
     const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const TARGET_CHAT_ID = -5368769949;
+    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbx87FVs3I244Nx5ySwulDTq5HH1AUucWky6oohjKQM2og3gVacVa2zZSbTnyh7k_bQPBg/exec";
     const DELIVERY_FEE = 5.0;
 
     const HEADER_LOGO_URL = "./logo.png";
@@ -1947,6 +1948,48 @@
         cooling: "Лёгкая прохлада", profile: "Яблоко и груша"
       }
     ];
+
+    function applyStockMap(stockMap) {
+      if (!stockMap || typeof stockMap !== "object") return;
+      PRODUCTS.forEach((prod) => {
+        if (Object.prototype.hasOwnProperty.call(stockMap, prod.id)) {
+          prod.stock = Math.max(0, Number(stockMap[prod.id]) || 0);
+        }
+      });
+      renderCatalog();
+      if (activeTabName === "favorites") renderFavorites();
+      renderCart();
+    }
+
+    async function fetchRemoteStock() {
+      if (!STOCK_API_URL || STOCK_API_URL.startsWith("ВСТАВЬТЕ_")) return;
+      try {
+        const res = await fetch(STOCK_API_URL, { method: "GET" });
+        const data = await res.json();
+        if (data?.ok && data.stock) {
+          applyStockMap(data.stock);
+        }
+      } catch (err) {
+        console.error("Не удалось загрузить остатки из таблицы:", err);
+      }
+    }
+
+    async function syncDeductStock(rawItems) {
+      if (!STOCK_API_URL || STOCK_API_URL.startsWith("ВСТАВЬТЕ_")) return;
+      try {
+        const res = await fetch(STOCK_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ items: rawItems })
+        });
+        const data = await res.json();
+        if (data?.ok && data.stock) {
+          applyStockMap(data.stock);
+        }
+      } catch (err) {
+        console.error("Не удалось списать остатки в таблице:", err);
+      }
+    }
 
     function getUserStorageSuffix() {
       const uid = tg?.initDataUnsafe?.user?.id;
@@ -2787,6 +2830,8 @@
       hapticNotify("success");
       showThanksToast(order);
 
+      await syncDeductStock(order.rawItems);
+
       const tgUserObj = tg?.initDataUnsafe?.user;
       const nickFormatted = order.tgNick
         ? (order.tgNick.startsWith("@") ? order.tgNick : `@${order.tgNick}`)
@@ -2852,6 +2897,7 @@
     applyProfileUI();
     renderCatalog();
     renderCart();
+    fetchRemoteStock();
   </script>
 </body>
 </html>
