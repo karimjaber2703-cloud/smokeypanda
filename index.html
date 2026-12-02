@@ -1389,7 +1389,7 @@
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
     const HERO_PANDA_FALLBACK_SRC = "./panda.png";
-    const TELEGRAM_CHANNEL_URL = "https://t.me/smokeypanda_channel";
+    const TELEGRAM_CHANNEL_URL = "https://t.me/+ndLtNvLc_-g3ZjU6";
 
     const PRODUCTS = [
       { id: 1, brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 10, img: "./blueberry-sour-raspberry.jpg", desc: "Яркий микс спелой черники и кисло-сладкой малины.", cooling: "Лёгкий освежающий фон", profile: "Ягодный, кисло-сладкий" },
@@ -1685,13 +1685,11 @@
       const userId = tgUser?.id ? String(tgUser.id) : "";
       const timeStr = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
-      state.supportMessages.push({ from: "user", text, time: timeStr });
-      localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
-      renderSupportThread();
-      inp.value = "";
+      let delivered = false;
+      let lastError = "";
 
       try {
-        await fetch(STOCK_API_URL, {
+        const res = await fetch(STOCK_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
@@ -1702,19 +1700,66 @@
             userId
           })
         });
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {}
+        if (res.ok && (!data || data.ok !== false)) {
+          delivered = true;
+        } else {
+          lastError = (data && data.error) || `HTTP ${res.status}`;
+        }
+      } catch (err) {
+        lastError = err && err.message ? err.message : String(err);
+      }
+
+      if (!delivered) {
+        const supportChatText = [
+          `💬 <b>ВОПРОС В ПОДДЕРЖКУ</b>`,
+          `👤 <b>Имя:</b> ${escapeHtml(author)}`,
+          username ? `🔗 <b>Ник:</b> ${escapeHtml(username)}` : "",
+          userId ? `🆔 <b>ID:</b> <code>${escapeHtml(userId)}</code>` : "",
+          ``,
+          escapeHtml(text)
+        ].filter(Boolean).join("\n");
+
+        try {
+          const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: TARGET_CHAT_ID,
+              text: supportChatText,
+              parse_mode: "HTML"
+            })
+          });
+          const tgData = await tgRes.json();
+          if (tgRes.ok && tgData?.ok) {
+            delivered = true;
+          } else {
+            lastError = tgData?.description || lastError || "Ошибка Telegram API";
+          }
+        } catch (tgErr) {
+          lastError = tgErr && tgErr.message ? tgErr.message : lastError;
+        }
+      }
+
+      if (delivered) {
+        state.supportMessages.push({ from: "user", text, time: timeStr });
         state.supportMessages.push({
           from: "bot",
-          text: "Вопрос отправлен в чат поддержки. Ответ придёт в Telegram от Smokey Panda.",
+          text: "Вопрос отправлен в поддержку. Ответ придёт в Telegram от Smokey Panda.",
           time: timeStr
         });
         localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
+        inp.value = "";
         renderSupportThread();
-      } catch (err) {
-        console.error("Ошибка отправки в поддержку:", err);
-        showNotice("Не удалось отправить сообщение. Попробуйте ещё раз.");
-      } finally {
-        btn.disabled = false;
+      } else {
+        showNotice("Не удалось отправить: " + (lastError || "проверьте сеть"));
       }
+
+      btn.disabled = false;
     }
 
     function openAgeModal(afterConfirmCallback = null) {
@@ -2072,16 +2117,9 @@
       if (clientChatId) {
         const clientText = [
           `✅ <b>Заказ #${order.id} оформлен!</b>`,
-          ``,
-          `<b>Состав заказа:</b>`,
-          ...order.items.map((x) => `• ${escapeHtml(x)}`),
-          ``,
-          `🚚 Способ получения: ${escapeHtml(order.delivery)}`,
-          order.address ? `📍 Адрес / место встречи: ${escapeHtml(order.address)}` : "",
-          `💶 К оплате: <b>${escapeHtml(order.total)}</b>`,
-          ``,
-          `Мы свяжемся с вами и уточним детали.`
-        ].filter(Boolean).join("\n");
+          `Сумма: <b>${escapeHtml(order.total)}</b> · ${escapeHtml(order.delivery)}`,
+          `Посмотреть заказ можно в разделе <b>«Мои заказы»</b>.`
+        ].join("\n");
 
         try {
           const dmRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
@@ -2102,14 +2140,9 @@
 
       const modalSummaryHtml = `
         <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
-        ${order.items.map((x) => `<div>• ${escapeHtml(x)}</div>`).join("")}
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-          <div>Получение: <strong>${escapeHtml(order.delivery)}</strong></div>
-          ${order.address ? `<div>Адрес / встреча: <strong>${escapeHtml(order.address)}</strong></div>` : ""}
-          <div style="margin-top: 4px;">К оплате: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong></div>
-        </div>
+        <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
         <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          ${dmSent ? "Подтверждение отправлено в чат с ботом." : "Заказ отправлен в магазин."}
+          ${dmSent ? "Краткое подтверждение отправлено в чат с ботом. " : ""}Заказ доступен в разделе «Мои заказы».
         </div>
       `;
 
