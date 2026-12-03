@@ -1632,7 +1632,7 @@
     const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const ORDERS_CHAT_ID = -5368769949;
     const SUPPORT_CHAT_ID = -5537168907;
-    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbxGunlcAsRQeTwYB4GRdm77IeKJgDk9i93xhonDhmqmBUQASidPhGi9AyuymQvrxjPgSw/exec";
+    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbzr40XB7ywoNAscNIZmr6zJkTZk2XvOylB1DenQmoJBAgwLIm25DM8Rko8rb4fK7LifjA/exec";
     const DELIVERY_FEE = 5.0;
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
@@ -1730,6 +1730,17 @@
     const savedProfile = JSON.parse(localStorage.getItem("tma_profile") || "null") || {};
     const initialTgNick = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "";
 
+    function getClientUserId() {
+      const tgId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
+      if (tgId) return tgId;
+      let fallbackId = localStorage.getItem("tma_client_uid");
+      if (!fallbackId) {
+        fallbackId = "web_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("tma_client_uid", fallbackId);
+      }
+      return fallbackId;
+    }
+
     const state = {
       cart: {},
       favorites: JSON.parse(localStorage.getItem("tma_favorites") || "[]").map(Number),
@@ -1737,7 +1748,6 @@
       supportMessages: JSON.parse(localStorage.getItem("tma_support_msgs") || "[]"),
       unreadSupportCount: Number(localStorage.getItem("tma_support_unread") || "0") || 0,
       lastSupportMsgId: Number(localStorage.getItem("tma_support_last_msg_id") || "0") || 0,
-      tgUpdateOffset: Number(localStorage.getItem("tma_tg_update_offset") || "0") || 0,
       profile: {
         name: savedProfile.name || tg?.initDataUnsafe?.user?.first_name || "",
         city: savedProfile.city || "",
@@ -1990,7 +2000,7 @@
 
       const tgUser = tg?.initDataUnsafe?.user;
       const author = state.profile.name || tgUser?.first_name || "Покупатель";
-      const userId = tgUser?.id ? String(tgUser.id) : "";
+      const userId = getClientUserId();
 
       try {
         const res = await fetchWithTimeout(STOCK_API_URL, {
@@ -2049,13 +2059,19 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function appendSupportReply(replyText, senderLabel = "Smokey Panda", timeStr = "") {
+    function appendSupportReply(replyText, senderLabel = "Smokey Panda", timeStr = "", uniqueId = "") {
       const clean = String(replyText || "").trim();
       if (!clean) return;
-      const alreadyExists = state.supportMessages.some(
-        (m) => m.from === "bot" && m.text === clean && m.senderLabel === senderLabel
-      );
-      if (alreadyExists) return;
+      if (uniqueId) {
+        const key = `tma_seen_reply_${uniqueId}`;
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, "1");
+      } else {
+        const alreadyExists = state.supportMessages.some(
+          (m) => m.from === "bot" && m.text === clean && m.senderLabel === senderLabel
+        );
+        if (alreadyExists) return;
+      }
 
       const t = timeStr || new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       state.supportMessages.push({
@@ -2070,66 +2086,50 @@
     }
 
     async function pollSupportReplies(manualTrigger = false) {
-      const tgUser = tg?.initDataUnsafe?.user;
-      const userId = tgUser?.id ? String(tgUser.id) : "";
+      const userId = getClientUserId();
+      if (!userId) return;
+
       let foundNew = false;
-
-      if (userId) {
-        try {
-          const res = await fetchWithTimeout(`${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`, { method: "GET" }, 4000);
-          const data = await res.json();
-          if (data?.ok && Array.isArray(data.replies)) {
-            data.replies.forEach((rep) => {
-              const rText = rep.text || rep.reply || "";
-              const rId = String(rep.id || rep.messageId || rText);
-              const seenKey = `tma_seen_reply_${rId}`;
-              if (rText && !localStorage.getItem(seenKey)) {
-                localStorage.setItem(seenKey, "1");
-                appendSupportReply(rText, rep.author || "Smokey Panda", rep.time || "");
-                foundNew = true;
-              }
-            });
-          }
-        } catch (_) {}
-      }
-
       try {
-        const offsetParam = state.tgUpdateOffset > 0 ? `&offset=${state.tgUpdateOffset}` : "";
-        const tgRes = await fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=0&limit=50${offsetParam}`, { method: "GET" }, 4000);
-        const tgData = await tgRes.json();
-        if (tgData?.ok && Array.isArray(tgData.result)) {
-          for (const upd of tgData.result) {
-            if (typeof upd.update_id === "number") {
-              state.tgUpdateOffset = Math.max(state.tgUpdateOffset, upd.update_id + 1);
-              localStorage.setItem("tma_tg_update_offset", String(state.tgUpdateOffset));
+        const res = await fetchWithTimeout(
+          `${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`,
+          { method: "GET" },
+          4500
+        );
+        const data = await res.json();
+        if (data?.ok && Array.isArray(data.replies)) {
+          data.replies.forEach((rep) => {
+            const rText = rep.text || rep.reply || "";
+            const rId = String(rep.id || rep.messageId || rep.replyId || "");
+            if (rText) {
+              const wasSeen = rId ? Boolean(localStorage.getItem(`tma_seen_reply_${rId}`)) : false;
+              appendSupportReply(rText, rep.author || "Smokey Panda", rep.time || "", rId);
+              if (!wasSeen) foundNew = true;
             }
-            const msg = upd.message;
-            if (!msg || !msg.text) continue;
-            if (Number(msg.chat?.id) !== Number(SUPPORT_CHAT_ID)) continue;
-            if (msg.from?.is_bot) continue;
-
-            const replyToId = Number(msg.reply_to_message?.message_id || 0);
-            const replyToText = String(msg.reply_to_message?.text || "");
-            const matchesTicketId = replyToId > 0 && state.lastSupportMsgId > 0 && replyToId === Number(state.lastSupportMsgId);
-            const matchesUserId = userId && replyToText.includes(userId);
-            const isDirectReplyToBotTicket = replyToId > 0 && replyToText.includes("SMOKEY PANDA");
-            const isRecentChatMsg = !replyToId && state.lastSupportMsgId > 0;
-
-            if (matchesTicketId || matchesUserId || isDirectReplyToBotTicket || isRecentChatMsg) {
-              const seenKey = `tma_seen_tg_reply_${msg.message_id}`;
-              if (!localStorage.getItem(seenKey)) {
-                localStorage.setItem(seenKey, "1");
-                appendSupportReply(msg.text, "Smokey Panda");
-                foundNew = true;
-              }
-            }
-          }
+          });
         }
       } catch (_) {}
 
       if (manualTrigger && !foundNew) {
         renderSupportThread();
       }
+    }
+
+    function formatSupportChatMessage(author, username, userId, text) {
+      return [
+        `✍🏻 ВОПРОС В ПОДДЕРЖКУ:`,
+        ``,
+        `👨‍🦱 Имя: ${author}`,
+        username ? `👾 Ник: ${username}` : "",
+        `🆔 ID клиента: ${userId}`,
+        ``,
+        `↩️ Ответьте реплаем на это сообщение — ответ придёт клиенту в этот чат.`,
+        ``,
+        `📨 | ${text}`
+      ].filter((line, idx, arr) => {
+        if (line !== "") return true;
+        return arr[idx - 1] !== "";
+      }).join("\n");
     }
 
     async function sendSupportMessage() {
@@ -2146,22 +2146,13 @@
       const tgUser = tg?.initDataUnsafe?.user;
       const author = state.profile.name || tgUser?.first_name || "Покупатель";
       const username = state.profile.tgNick || (tgUser?.username ? `@${tgUser.username}` : "");
-      const userId = tgUser?.id ? String(tgUser.id) : "";
+      const userId = getClientUserId();
       const timeStr = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
       let delivered = false;
       let lastError = "";
-      let tgSentMessageId = null;
 
-      const supportChatText = [
-        `💬 <b>ВОПРОС В ПОДДЕРЖКУ · SMOKEY PANDA</b>`,
-        `👤 <b>Имя:</b> ${escapeHtml(author)}`,
-        username ? `🔗 <b>Ник:</b> ${escapeHtml(username)}` : "",
-        userId ? `🆔 <b>ID клиента:</b> <code>${escapeHtml(userId)}</code>` : "⚠️ <i>ID клиента не найден</i>",
-        `↩️ <i>Ответьте реплаем на это сообщение — ответ придёт клиенту в этот чат.</i>`,
-        ``,
-        escapeHtml(text)
-      ].filter(Boolean).join("\n");
+      const supportChatText = formatSupportChatMessage(author, username, userId, text);
 
       try {
         const tgRes = await fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
@@ -2169,14 +2160,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: SUPPORT_CHAT_ID,
-            text: supportChatText,
-            parse_mode: "HTML"
+            text: supportChatText
           })
         }, 4500);
         const tgData = await tgRes.json();
         if (tgRes.ok && tgData?.ok) {
           delivered = true;
-          tgSentMessageId = tgData.result?.message_id || null;
+          const tgSentMessageId = tgData.result?.message_id || null;
           if (tgSentMessageId) {
             state.lastSupportMsgId = Number(tgSentMessageId);
             localStorage.setItem("tma_support_last_msg_id", String(state.lastSupportMsgId));
@@ -2186,21 +2176,6 @@
         }
       } catch (tgErr) {
         lastError = tgErr && tgErr.message ? tgErr.message : String(tgErr);
-      }
-
-      if (delivered && userId && tgSentMessageId) {
-        fetchWithTimeout(STOCK_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "register_ticket",
-            messageId: tgSentMessageId,
-            userId,
-            author,
-            username,
-            text
-          })
-        }, 4000).catch(() => {});
       }
 
       if (!delivered) {
@@ -2484,6 +2459,7 @@
 
     function showConfirmModalNow() {
       const items = [];
+      const orderLines = [];
       const rawItems = [];
       let sum = 0;
       let qtyTotal = 0;
@@ -2494,6 +2470,7 @@
           const qty = Math.min(prod.stock, rawQty);
           const linePrice = prod.price * qty;
           items.push(`${prod.brand} ${prod.flavor} (${prod.meta}) x${qty} — ${formatEur(linePrice)}`);
+          orderLines.push(`${prod.brand} ${prod.flavor} x${qty}`);
           rawItems.push({ id: prod.id, qty });
           sum += linePrice;
           qtyTotal += qty;
@@ -2506,6 +2483,7 @@
       pendingOrder = {
         id: Math.floor(1000 + Math.random() * 9000),
         items,
+        orderLines,
         rawItems,
         itemsSum: sum,
         qtyTotal
@@ -2547,14 +2525,36 @@
       renderCart();
     }
 
+    function formatOrderChatMessage(order) {
+      return [
+        `🧾 НОВЫЙ ЗАКАЗ #${order.id}`,
+        ``,
+        ``,
+        `👨‍🦱 Имя: ${order.customerName}`,
+        `🌇 Город: ${order.city}`,
+        order.tgNick ? `👾 Ник: ${order.tgNick}` : "",
+        `🚚 Получение: ${order.delivery}`,
+        order.address ? `🏢 Адрес / встреча: ${order.address}` : "",
+        ``,
+        order.comment ? `✍🏻 Комментарий: ${order.comment}` : "",
+        order.comment ? `` : "",
+        `⚛️ Состав заказа:`,
+        ...order.orderLines.map((line) => `- ${line}`),
+        ``,
+        `💶 Итого: ${order.total}`
+      ].filter((line, idx, arr) => {
+        if (line !== "") return true;
+        return arr[idx - 1] !== "" && arr[idx - 2] !== "";
+      }).join("\n");
+    }
+
     function dispatchOrderInBackground(order, shopText) {
       fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: ORDERS_CHAT_ID,
-          text: shopText,
-          parse_mode: "HTML"
+          text: shopText
         })
       }, 4500).catch(() => {});
 
@@ -2591,6 +2591,7 @@
         comment: document.getElementById("modal-comment").value.trim(),
         delivery: modalDeliveryChoice,
         items: pendingOrder.items,
+        orderLines: pendingOrder.orderLines,
         rawItems: pendingOrder.rawItems,
         total: formatEur(grandTotalNum)
       };
@@ -2614,22 +2615,7 @@
       renderCart();
       renderOrders();
 
-      const shopText = [
-        `🧾 <b>НОВЫЙ ЗАКАЗ #${order.id} · SMOKEY PANDA</b>`,
-        `🕒 ${escapeHtml(order.date)}`,
-        `🧑🏼‍🦱 <b>Имя:</b> ${escapeHtml(order.customerName)}`,
-        `🏙 <b>Город:</b> ${escapeHtml(order.city)}`,
-        order.tgNick ? `👤 <b>Ник:</b> ${escapeHtml(order.tgNick)}` : "",
-        `🚚 <b>Получение:</b> ${escapeHtml(order.delivery)}`,
-        order.address ? `📍 <b>Адрес / встреча:</b> ${escapeHtml(order.address)}` : "",
-        order.comment ? `💬 <b>Комментарий:</b> ${escapeHtml(order.comment)}` : "",
-        ``,
-        `<b>Состав заказа:</b>`,
-        ...order.items.map((x) => `• ${escapeHtml(x)}`),
-        ``,
-        `💶 <b>Итого: ${escapeHtml(order.total)}</b>`
-      ].filter(Boolean).join("\n");
-
+      const shopText = formatOrderChatMessage(order);
       dispatchOrderInBackground(order, shopText);
 
       const modalSummaryHtml = `
