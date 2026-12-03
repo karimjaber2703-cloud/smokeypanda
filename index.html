@@ -1632,7 +1632,7 @@
     const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const ORDERS_CHAT_ID = -5368769949;
     const SUPPORT_CHAT_ID = -5537168907;
-    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbzr40XB7ywoNAscNIZmr6zJkTZk2XvOylB1DenQmoJBAgwLIm25DM8Rko8rb4fK7LifjA/exec";
+    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbzqkbEFnrPTwZRtsG9o8fHbjUbXiiqoszhGdsLwOo7urP5EqOfp-Z78vUGVTNkCKqyfJg/exec";
     const DELIVERY_FEE = 5.0;
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
@@ -2117,11 +2117,11 @@
 
     function formatSupportChatMessage(author, username, userId, text) {
       return [
-        `✍🏻 ВОПРОС В ПОДДЕРЖКУ:`,
+        `✍🏻 **ВОПРОС В ПОДДЕРЖКУ:**`,
         ``,
-        `👨‍🦱 Имя: ${author}`,
-        username ? `👾 Ник: ${username}` : "",
-        `🆔 ID клиента: ${userId}`,
+        `👨‍🦱 **Имя:** ${author}`,
+        username ? `👾 **Ник:** ${username}` : "",
+        `🆔 **ID клиента:** ${userId}`,
         ``,
         `↩️ Ответьте реплаем на это сообщение — ответ придёт клиенту в этот чат.`,
         ``,
@@ -2160,7 +2160,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: SUPPORT_CHAT_ID,
-            text: supportChatText
+            text: supportChatText,
+            parse_mode: "Markdown"
           })
         }, 4500);
         const tgData = await tgRes.json();
@@ -2527,21 +2528,21 @@
 
     function formatOrderChatMessage(order) {
       return [
-        `🧾 НОВЫЙ ЗАКАЗ #${order.id}`,
+        `🧾 **НОВЫЙ ЗАКАЗ #${order.id}**`,
         ``,
         ``,
-        `👨‍🦱 Имя: ${order.customerName}`,
-        `🌇 Город: ${order.city}`,
-        order.tgNick ? `👾 Ник: ${order.tgNick}` : "",
-        `🚚 Получение: ${order.delivery}`,
-        order.address ? `🏢 Адрес / встреча: ${order.address}` : "",
+        `👨‍🦱 **Имя:** ${order.customerName}`,
+        `🌇 **Город:** ${order.city}`,
+        order.tgNick ? `👾 **Ник:** ${order.tgNick}` : "",
+        `🚚 **Получение:** ${order.delivery}`,
+        order.address ? `🏢 **Адрес / встреча:** ${order.address}` : "",
         ``,
-        order.comment ? `✍🏻 Комментарий: ${order.comment}` : "",
+        order.comment ? `✍🏻 **Комментарий:** ${order.comment}` : "",
         order.comment ? `` : "",
-        `⚛️ Состав заказа:`,
+        `⚛️ **Состав заказа:**`,
         ...order.orderLines.map((line) => `- ${line}`),
         ``,
-        `💶 Итого: ${order.total}`
+        `💶 **Итого: ${order.total}**`
       ].filter((line, idx, arr) => {
         if (line !== "") return true;
         return arr[idx - 1] !== "" && arr[idx - 2] !== "";
@@ -2554,7 +2555,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: ORDERS_CHAT_ID,
-          text: shopText
+          text: shopText,
+          parse_mode: "Markdown"
         })
       }, 4500).catch(() => {});
 
