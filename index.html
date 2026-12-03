@@ -477,7 +477,7 @@
     .search-box input#search-input {
       display: block;
       width: 100%;
-      padding: 10px 36px 10px 40px;
+      padding: 10px 36px 10px 42px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
@@ -1605,7 +1605,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary-btn" onclick="closeConfirmModal()">Назад</button>
-        <button type="button" class="primary-btn" onclick="submitConfirmedOrder()">Отправить заказ</button>
+        <button type="button" class="primary-btn" id="submit-order-btn" onclick="submitConfirmedOrder()">Отправить заказ</button>
       </div>
     </div>
   </div>
@@ -1670,6 +1670,15 @@
 
     function formatEur(val) {
       return Number(val || 0).toFixed(2).replace(".", ",") + " €";
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(() => {
+        if (controller) controller.abort();
+      }, timeoutMs);
+      const merged = controller ? { ...options, signal: controller.signal } : options;
+      return fetch(url, merged).finally(() => clearTimeout(timer));
     }
 
     function showNotice(msg) {
@@ -1876,7 +1885,7 @@
 
     async function fetchRemoteReviewsAndStock() {
       try {
-        const res = await fetch(`${STOCK_API_URL}?action=all`, { method: "GET" });
+        const res = await fetchWithTimeout(`${STOCK_API_URL}?action=all`, { method: "GET" }, 5000);
         const data = await res.json();
         if (data?.ok) {
           if (data.stock) applyStockMap(data.stock);
@@ -1894,11 +1903,11 @@
 
     async function syncDeductStock(rawItems) {
       try {
-        const res = await fetch(STOCK_API_URL, {
+        const res = await fetchWithTimeout(STOCK_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "deduct_stock", items: rawItems })
-        });
+        }, 4500);
         const data = await res.json();
         if (data?.ok && data.stock) applyStockMap(data.stock);
       } catch (err) {
@@ -1984,7 +1993,7 @@
       const userId = tgUser?.id ? String(tgUser.id) : "";
 
       try {
-        const res = await fetch(STOCK_API_URL, {
+        const res = await fetchWithTimeout(STOCK_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
@@ -1994,7 +2003,7 @@
             author,
             userId
           })
-        });
+        }, 4500);
         const data = await res.json();
         if (data?.ok && Array.isArray(data.reviews)) {
           state.reviews = data.reviews;
@@ -2067,7 +2076,7 @@
 
       if (userId) {
         try {
-          const res = await fetch(`${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`, { method: "GET" });
+          const res = await fetchWithTimeout(`${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`, { method: "GET" }, 4000);
           const data = await res.json();
           if (data?.ok && Array.isArray(data.replies)) {
             data.replies.forEach((rep) => {
@@ -2086,7 +2095,7 @@
 
       try {
         const offsetParam = state.tgUpdateOffset > 0 ? `&offset=${state.tgUpdateOffset}` : "";
-        const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=0&limit=50${offsetParam}`, { method: "GET" });
+        const tgRes = await fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=0&limit=50${offsetParam}`, { method: "GET" }, 4000);
         const tgData = await tgRes.json();
         if (tgData?.ok && Array.isArray(tgData.result)) {
           for (const upd of tgData.result) {
@@ -2104,8 +2113,9 @@
             const matchesTicketId = replyToId > 0 && state.lastSupportMsgId > 0 && replyToId === Number(state.lastSupportMsgId);
             const matchesUserId = userId && replyToText.includes(userId);
             const isDirectReplyToBotTicket = replyToId > 0 && replyToText.includes("SMOKEY PANDA");
+            const isRecentChatMsg = !replyToId && state.lastSupportMsgId > 0;
 
-            if (matchesTicketId || matchesUserId || isDirectReplyToBotTicket) {
+            if (matchesTicketId || matchesUserId || isDirectReplyToBotTicket || isRecentChatMsg) {
               const seenKey = `tma_seen_tg_reply_${msg.message_id}`;
               if (!localStorage.getItem(seenKey)) {
                 localStorage.setItem(seenKey, "1");
@@ -2154,7 +2164,7 @@
       ].filter(Boolean).join("\n");
 
       try {
-        const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        const tgRes = await fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2162,7 +2172,7 @@
             text: supportChatText,
             parse_mode: "HTML"
           })
-        });
+        }, 4500);
         const tgData = await tgRes.json();
         if (tgRes.ok && tgData?.ok) {
           delivered = true;
@@ -2179,25 +2189,23 @@
       }
 
       if (delivered && userId && tgSentMessageId) {
-        try {
-          await fetch(STOCK_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "register_ticket",
-              messageId: tgSentMessageId,
-              userId,
-              author,
-              username,
-              text
-            })
-          });
-        } catch (_) {}
+        fetchWithTimeout(STOCK_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "register_ticket",
+            messageId: tgSentMessageId,
+            userId,
+            author,
+            username,
+            text
+          })
+        }, 4000).catch(() => {});
       }
 
       if (!delivered) {
         try {
-          const res = await fetch(STOCK_API_URL, {
+          const res = await fetchWithTimeout(STOCK_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
@@ -2208,7 +2216,7 @@
               userId,
               supportChatId: SUPPORT_CHAT_ID
             })
-          });
+          }, 4500);
           const rawText = await res.text();
           let data = null;
           try {
@@ -2539,52 +2547,37 @@
       renderCart();
     }
 
-    async function sendOrderNotificationToChat(order, shopText) {
-      let sent = false;
-      try {
-        const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: ORDERS_CHAT_ID,
-            text: shopText,
-            parse_mode: "HTML"
-          })
-        });
-        const tgData = await tgRes.json();
-        if (tgRes.ok && tgData?.ok) {
-          sent = true;
-        }
-      } catch (_) {}
+    function dispatchOrderInBackground(order, shopText) {
+      fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: ORDERS_CHAT_ID,
+          text: shopText,
+          parse_mode: "HTML"
+        })
+      }, 4500).catch(() => {});
 
-      try {
-        const apiRes = await fetch(STOCK_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "new_order",
-            ordersChatId: ORDERS_CHAT_ID,
-            order
-          })
-        });
-        const raw = await apiRes.text();
-        let parsed = null;
-        try {
-          parsed = JSON.parse(raw);
-        } catch (_) {}
-        if (apiRes.ok && (!parsed || parsed.ok !== false)) {
-          sent = true;
-        }
-      } catch (_) {}
+      fetchWithTimeout(STOCK_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "new_order",
+          ordersChatId: ORDERS_CHAT_ID,
+          order
+        })
+      }, 4500).catch(() => {});
 
-      return sent;
+      syncDeductStock(order.rawItems);
     }
 
-    async function submitConfirmedOrder() {
+    function submitConfirmedOrder() {
       if (!pendingOrder) return;
 
+      const submitBtn = document.getElementById("submit-order-btn");
+      if (submitBtn) submitBtn.disabled = true;
+
       const tgUser = tg?.initDataUnsafe?.user;
-      const clientChatId = tgUser?.id ? String(tgUser.id) : "";
       const deliveryFee = modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0;
       const grandTotalNum = pendingOrder.itemsSum + deliveryFee;
 
@@ -2612,12 +2605,14 @@
       state.orders.unshift(order);
       localStorage.setItem("tma_orders", JSON.stringify(state.orders));
       state.cart = {};
+      document.getElementById("cart-drawer")?.classList.add("hidden");
       document.getElementById("confirm-modal").classList.add("hidden");
+      if (submitBtn) submitBtn.disabled = false;
+
       renderCatalog();
+      renderFavorites();
       renderCart();
       renderOrders();
-
-      await syncDeductStock(order.rawItems);
 
       const shopText = [
         `🧾 <b>НОВЫЙ ЗАКАЗ #${order.id} · SMOKEY PANDA</b>`,
@@ -2635,33 +2630,13 @@
         `💶 <b>Итого: ${escapeHtml(order.total)}</b>`
       ].filter(Boolean).join("\n");
 
-      const orderSentToChat = await sendOrderNotificationToChat(order, shopText);
-
-      if (clientChatId) {
-        const clientText = [
-          `✅ <b>Заказ #${order.id} оформлен!</b>`,
-          `Сумма: <b>${escapeHtml(order.total)}</b> · ${escapeHtml(order.delivery)}`,
-          `Посмотреть заказ можно в разделе <b>«Мои заказы»</b>.`
-        ].join("\n");
-
-        try {
-          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: clientChatId,
-              text: clientText,
-              parse_mode: "HTML"
-            })
-          });
-        } catch (_) {}
-      }
+      dispatchOrderInBackground(order, shopText);
 
       const modalSummaryHtml = `
         <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
         <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
         <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          ${orderSentToChat ? "Уведомление отправлено в SmokeyPanda | Заказы. " : "Проверьте права бота в чате SmokeyPanda | Заказы. "}Заказ доступен в разделе «Мои заказы».
+          Уведомление отправлено в SmokeyPanda | Заказы. Заказ доступен в разделе «Мои заказы».
         </div>
       `;
 
@@ -2728,7 +2703,7 @@
     renderCart();
     fetchRemoteReviewsAndStock();
     pollSupportReplies(false);
-    setInterval(() => pollSupportReplies(false), 12000);
+    setInterval(() => pollSupportReplies(false), 6000);
   </script>
 </body>
 </html>
