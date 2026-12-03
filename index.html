@@ -1629,10 +1629,9 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#07060a");
     }
 
-    const BOT_TOKEN = "9192762667:AAFwig-Pq9Wbx8f2c_-YEGVESf1GILwj0BA";
     const ORDERS_CHAT_ID = -5451488849;
     const SUPPORT_CHAT_ID = -5537168907;
-    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbzdQwrLmifQkdY4xfnf_HAUPkDgvcw27z9lllxde39DxH39rWqZtJPzJfYPRqL-B3A4UQ/exec";
+    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbxTavrmH8AfY05EFGiEYs4xsOFTLPWEs87Sg6ridOUoUrQjK7kmdzGbGzY8y6t3p779zw/exec";
     const DELIVERY_FEE = 5.0;
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
@@ -1672,7 +1671,7 @@
       return Number(val || 0).toFixed(2).replace(".", ",") + " €";
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+    function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
@@ -1747,7 +1746,6 @@
       reviews: JSON.parse(localStorage.getItem("tma_reviews_cache") || "[]"),
       supportMessages: JSON.parse(localStorage.getItem("tma_support_msgs") || "[]"),
       unreadSupportCount: Number(localStorage.getItem("tma_support_unread") || "0") || 0,
-      lastSupportMsgId: Number(localStorage.getItem("tma_support_last_msg_id") || "0") || 0,
       profile: {
         name: savedProfile.name || tg?.initDataUnsafe?.user?.first_name || "",
         city: savedProfile.city || "",
@@ -1895,7 +1893,7 @@
 
     async function fetchRemoteReviewsAndStock() {
       try {
-        const res = await fetchWithTimeout(`${STOCK_API_URL}?action=all`, { method: "GET" }, 5000);
+        const res = await fetchWithTimeout(`${STOCK_API_URL}?action=all`, { method: "GET" }, 6000);
         const data = await res.json();
         if (data?.ok) {
           if (data.stock) applyStockMap(data.stock);
@@ -1917,7 +1915,7 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "deduct_stock", items: rawItems })
-        }, 4500);
+        }, 6000);
         const data = await res.json();
         if (data?.ok && data.stock) applyStockMap(data.stock);
       } catch (err) {
@@ -2013,7 +2011,7 @@
             author,
             userId
           })
-        }, 4500);
+        }, 6000);
         const data = await res.json();
         if (data?.ok && Array.isArray(data.reviews)) {
           state.reviews = data.reviews;
@@ -2094,7 +2092,7 @@
         const res = await fetchWithTimeout(
           `${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`,
           { method: "GET" },
-          4500
+          6000
         );
         const data = await res.json();
         if (data?.ok && Array.isArray(data.replies)) {
@@ -2113,23 +2111,6 @@
       if (manualTrigger && !foundNew) {
         renderSupportThread();
       }
-    }
-
-    function formatSupportChatMessage(author, username, userId, text) {
-      return [
-        `✍🏻 <b>ВОПРОС В ПОДДЕРЖКУ:</b>`,
-        ``,
-        `👨‍🦱 <b>Имя:</b> ${escapeHtml(author)}`,
-        username ? `👾 <b>Ник:</b> ${escapeHtml(username)}` : "",
-        `🆔 <b>ID клиента:</b> ${escapeHtml(userId)}`,
-        ``,
-        `↩️ Ответьте реплаем на это сообщение — ответ придёт клиенту в этот чат.`,
-        ``,
-        `📨 | ${escapeHtml(text)}`
-      ].filter((line, idx, arr) => {
-        if (line !== "") return true;
-        return arr[idx - 1] !== "";
-      }).join("\n");
     }
 
     async function sendSupportMessage() {
@@ -2152,60 +2133,32 @@
       let delivered = false;
       let lastError = "";
 
-      const supportChatText = formatSupportChatMessage(author, username, userId, text);
-
       try {
-        const tgRes = await fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        const res = await fetchWithTimeout(STOCK_API_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            chat_id: SUPPORT_CHAT_ID,
-            text: supportChatText,
-            parse_mode: "HTML"
+            action: "support_message",
+            text,
+            author,
+            username,
+            userId,
+            supportChatId: SUPPORT_CHAT_ID
           })
-        }, 4500);
-        const tgData = await tgRes.json();
-        if (tgRes.ok && tgData?.ok) {
-          delivered = true;
-          const tgSentMessageId = tgData.result?.message_id || null;
-          if (tgSentMessageId) {
-            state.lastSupportMsgId = Number(tgSentMessageId);
-            localStorage.setItem("tma_support_last_msg_id", String(state.lastSupportMsgId));
-          }
-        } else {
-          lastError = tgData?.description || "Ошибка Telegram API";
-        }
-      } catch (tgErr) {
-        lastError = tgErr && tgErr.message ? tgErr.message : String(tgErr);
-      }
-
-      if (!delivered) {
+        }, 7000);
+        const rawText = await res.text();
+        let data = null;
         try {
-          const res = await fetchWithTimeout(STOCK_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "support_message",
-              text,
-              author,
-              username,
-              userId,
-              supportChatId: SUPPORT_CHAT_ID
-            })
-          }, 4500);
-          const rawText = await res.text();
-          let data = null;
-          try {
-            data = JSON.parse(rawText);
-          } catch (_) {}
-          if (res.ok && (!data || data.ok !== false)) {
-            delivered = true;
-          } else {
-            lastError = (data && data.error) || lastError || `HTTP ${res.status}`;
-          }
-        } catch (err) {
-          lastError = err && err.message ? err.message : lastError;
+          data = JSON.parse(rawText);
+        } catch (_) {}
+
+        if (res.ok && data && data.ok) {
+          delivered = true;
+        } else {
+          lastError = (data && data.error) || `HTTP ${res.status}`;
         }
+      } catch (err) {
+        lastError = err && err.message ? err.message : String(err);
       }
 
       if (delivered) {
@@ -2526,40 +2479,7 @@
       renderCart();
     }
 
-    function formatOrderChatMessage(order) {
-      return [
-        `🧾 <b>НОВЫЙ ЗАКАЗ #${escapeHtml(order.id)}</b>`,
-        ``,
-        ``,
-        `👨‍🦱 <b>Имя:</b> ${escapeHtml(order.customerName)}`,
-        `🌇 <b>Город:</b> ${escapeHtml(order.city)}`,
-        order.tgNick ? `👾 <b>Ник:</b> ${escapeHtml(order.tgNick)}` : "",
-        `🚚 <b>Получение:</b> ${escapeHtml(order.delivery)}`,
-        order.address ? `🏢 <b>Адрес / встреча:</b> ${escapeHtml(order.address)}` : "",
-        ``,
-        order.comment ? `✍🏻 <b>Комментарий:</b> ${escapeHtml(order.comment)}` : "",
-        order.comment ? `` : "",
-        `⚛️ <b>Состав заказа:</b>`,
-        ...order.orderLines.map((line) => `- ${escapeHtml(line)}`),
-        ``,
-        `💶 <b>Итого: ${escapeHtml(order.total)}</b>`
-      ].filter((line, idx, arr) => {
-        if (line !== "") return true;
-        return arr[idx - 1] !== "" && arr[idx - 2] !== "";
-      }).join("\n");
-    }
-
-    function dispatchOrderInBackground(order, shopText) {
-      fetchWithTimeout(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: ORDERS_CHAT_ID,
-          text: shopText,
-          parse_mode: "HTML"
-        })
-      }, 4500).catch(() => {});
-
+    function dispatchOrderInBackground(order) {
       fetchWithTimeout(STOCK_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2568,7 +2488,7 @@
           ordersChatId: ORDERS_CHAT_ID,
           order
         })
-      }, 4500).catch(() => {});
+      }, 6000).catch(() => {});
 
       syncDeductStock(order.rawItems);
     }
@@ -2617,14 +2537,13 @@
       renderCart();
       renderOrders();
 
-      const shopText = formatOrderChatMessage(order);
-      dispatchOrderInBackground(order, shopText);
+      dispatchOrderInBackground(order);
 
       const modalSummaryHtml = `
         <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
         <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
         <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          Уведомление отправлено в SmokeyPanda | Заказы. Заказ доступен в разделе «Мои заказы».
+          Заказ записан и передан в обработку. Заказ доступен в разделе «Мои заказы».
         </div>
       `;
 
