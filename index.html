@@ -435,23 +435,41 @@
 
     .search-icon {
       position: absolute;
-      left: 11px;
+      left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 14px;
-      line-height: 1;
+      width: 15px;
+      height: 15px;
+      color: var(--pink-bright);
       pointer-events: none;
-      user-select: none;
-      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .search-box input {
       width: 100%;
-      padding: 10px 34px 10px 34px;
+      padding: 10px 36px 10px 38px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
       font-size: 13px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .search-box input:focus {
@@ -549,6 +567,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
       background: linear-gradient(180deg, #1a0f24 0%, #0d0814 100%);
       border: 1px solid var(--line);
@@ -556,13 +575,34 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: opacity 0.2s ease;
+    }
+
+    .card-face-front {
+      z-index: 2;
+      transform: rotateY(0deg);
     }
 
     .card-face-back {
+      z-index: 1;
       transform: rotateY(180deg);
       background: linear-gradient(180deg, #22112e 0%, #100918 100%);
       border-color: var(--line-strong);
       gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-scene.is-flipped .card-face-front {
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-scene.is-flipped .card-face-back {
+      z-index: 3;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .card-top-content {
@@ -760,8 +800,8 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 6px;
-      padding-bottom: 6px;
+      gap: 8px;
+      padding-bottom: 8px;
       border-bottom: 1px solid rgba(255, 119, 200, 0.22);
     }
 
@@ -771,10 +811,11 @@
       text-transform: uppercase;
       color: #fff;
       margin: 0;
+      line-height: 1.3;
     }
 
     .back-close-btn {
-      background: rgba(255, 30, 158, 0.2);
+      background: rgba(255, 30, 158, 0.22);
       color: #fff;
       border: 1px solid var(--line-strong);
       padding: 4px 8px;
@@ -782,6 +823,7 @@
       font-weight: 800;
       text-transform: uppercase;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .back-body {
@@ -894,6 +936,36 @@
 
     .back-nav-btn:hover {
       background: var(--pink);
+    }
+
+    .order-card-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .order-card-item:last-child {
+      border-bottom: none;
+    }
+
+    .delete-order-btn {
+      background: rgba(255, 92, 138, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(255, 92, 138, 0.45);
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-order-btn:hover {
+      background: var(--danger);
+      color: #fff;
     }
 
     .profile-grid {
@@ -1253,7 +1325,12 @@
         </button>
       </div>
       <div class="search-box" id="search-wrapper">
-        <span class="search-icon" aria-hidden="true">🔍</span>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
         <input type="text" id="search-input" placeholder="Поиск по вкусу (например, Strawberry, Ice)..." aria-label="Поиск по вкусу" oninput="onSearchInput()" />
         <button type="button" class="clear-search hidden" id="clear-search-btn" onclick="clearSearch()" aria-label="Очистить поиск">✕</button>
       </div>
@@ -1331,14 +1408,14 @@
       <div class="section-modal-top">
         <div>
           <h3 class="section-modal-title">Поддержка · Smokey Panda</h3>
-          <div style="font-size: 11.5px; color: var(--muted);">Оператор ответит в чате, а ответ придёт от имени Smokey Panda</div>
+          <div style="font-size: 11.5px; color: var(--muted);">Оператор ответит реплаем в чате, а ответ придёт в ЛС от Smokey Panda</div>
         </div>
         <button type="button" class="back-nav-btn" onclick="closeSectionModal('support')">← Закрыть</button>
       </div>
 
       <div class="support-thread" id="support-thread">
         <div class="msg-bubble msg-bot">
-          Напишите ваш вопрос одним сообщением — оператор ответит в чате, и ответ придёт вам от имени Smokey Panda.
+          Напишите ваш вопрос одним сообщением — оператор ответит реплаем в чате, и ответ придёт вам от имени Smokey Panda.
         </div>
       </div>
 
@@ -1812,7 +1889,7 @@
     function renderSupportThread() {
       const box = document.getElementById("support-thread");
       if (!state.supportMessages.length) {
-        box.innerHTML = `<div class="msg-bubble msg-bot">Напишите ваш вопрос одним сообщением — оператор ответит в чате поддержки, и ответ придёт вам от имени Smokey Panda.</div>`;
+        box.innerHTML = `<div class="msg-bubble msg-bot">Напишите ваш вопрос одним сообщением — оператор ответит реплаем в чате, и ответ придёт вам от имени Smokey Panda.</div>`;
         return;
       }
       box.innerHTML = state.supportMessages.map((m) => `
@@ -1843,63 +1920,82 @@
 
       let delivered = false;
       let lastError = "";
+      let tgSentMessageId = null;
+
+      const supportChatText = [
+        `💬 <b>ВОПРОС В ПОДДЕРЖКУ · SMOKEY PANDA</b>`,
+        `👤 <b>Имя:</b> ${escapeHtml(author)}`,
+        username ? `🔗 <b>Ник:</b> ${escapeHtml(username)}` : "",
+        userId ? `🆔 <b>ID клиента:</b> <code>${escapeHtml(userId)}</code>` : "⚠️ <i>ID клиента не найден (откройте через кнопку бота)</i>",
+        `↩️ <i>Ответьте реплаем (цитированием) на это сообщение — ответ уйдёт клиенту в ЛС от Smokey Panda.</i>`,
+        ``,
+        escapeHtml(text)
+      ].filter(Boolean).join("\n");
 
       try {
-        const res = await fetch(STOCK_API_URL, {
+        const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "support_message",
-            text,
-            author,
-            username,
-            userId,
-            supportChatId: TARGET_CHAT_ID
+            chat_id: TARGET_CHAT_ID,
+            text: supportChatText,
+            parse_mode: "HTML"
           })
         });
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {}
-        if (res.ok && (!data || data.ok !== false)) {
+        const tgData = await tgRes.json();
+        if (tgRes.ok && tgData?.ok) {
           delivered = true;
+          tgSentMessageId = tgData.result?.message_id || null;
         } else {
-          lastError = (data && data.error) || `HTTP ${res.status}`;
+          lastError = tgData?.description || "Ошибка Telegram API";
         }
-      } catch (err) {
-        lastError = err && err.message ? err.message : String(err);
+      } catch (tgErr) {
+        lastError = tgErr && tgErr.message ? tgErr.message : String(tgErr);
+      }
+
+      if (delivered && userId && tgSentMessageId) {
+        try {
+          await fetch(STOCK_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "register_ticket",
+              messageId: tgSentMessageId,
+              userId,
+              author,
+              username,
+              text
+            })
+          });
+        } catch (_) {}
       }
 
       if (!delivered) {
-        const supportChatText = [
-          `💬 <b>ВОПРОС В ПОДДЕРЖКУ · SMOKEY PANDA</b>`,
-          `👤 <b>Имя:</b> ${escapeHtml(author)}`,
-          username ? `🔗 <b>Ник:</b> ${escapeHtml(username)}` : "",
-          userId ? `🆔 <b>ID клиента:</b> <code>${escapeHtml(userId)}</code>` : "",
-          `↩️ <i>Ответьте реплаем (цитированием) на это сообщение — бот перешлёт ответ клиенту в ЛС от имени Smokey Panda.</i>`,
-          ``,
-          escapeHtml(text)
-        ].filter(Boolean).join("\n");
-
         try {
-          const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          const res = await fetch(STOCK_API_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-              chat_id: TARGET_CHAT_ID,
-              text: supportChatText,
-              parse_mode: "HTML"
+              action: "support_message",
+              text,
+              author,
+              username,
+              userId,
+              supportChatId: TARGET_CHAT_ID
             })
           });
-          const tgData = await tgRes.json();
-          if (tgRes.ok && tgData?.ok) {
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {}
+          if (res.ok && (!data || data.ok !== false)) {
             delivered = true;
           } else {
-            lastError = tgData?.description || lastError || "Ошибка Telegram API";
+            lastError = (data && data.error) || lastError || `HTTP ${res.status}`;
           }
-        } catch (tgErr) {
-          lastError = tgErr && tgErr.message ? tgErr.message : lastError;
+        } catch (err) {
+          lastError = err && err.message ? err.message : lastError;
         }
       }
 
@@ -1907,7 +2003,9 @@
         state.supportMessages.push({ from: "user", text, time: timeStr });
         state.supportMessages.push({
           from: "bot",
-          text: "Вопрос отправлен в чат поддержки. Когда администратор ответит реплаем, сообщение придёт вам в личные сообщения от Smokey Panda.",
+          text: userId
+            ? "Вопрос отправлен в чат поддержки. Когда администратор ответит реплаем, сообщение придёт вам в личные сообщения от Smokey Panda."
+            : "Вопрос отправлен в чат поддержки. Убедитесь, что открыли бота в Telegram, чтобы ответ дошёл в ЛС.",
           time: timeStr
         });
         localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
@@ -2014,7 +2112,7 @@
       return `
         <div class="card-scene ${isFlipped ? "is-flipped" : ""}" data-id="${p.id}">
           <div class="card-3d">
-            <div class="card-face">
+            <div class="card-face card-face-front">
               <div class="card-top-content">
                 <div class="img-box">
                   ${stock <= 0 ? `<span class="tag sold">Нет в наличии</span>` : (stock <= 2 ? `<span class="tag low">Осталось ${stock} шт.</span>` : (p.badge ? `<span class="tag">${escapeHtml(p.badge)}</span>` : ""))}
@@ -2322,9 +2420,23 @@
       openSuccessModal(`Заказ #${order.id} оформлен`, modalSummaryHtml);
     }
 
+    function deleteOrder(orderId) {
+      state.orders = state.orders.filter((o) => String(o.id) !== String(orderId));
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      renderOrders();
+    }
+
     function renderOrders() {
       document.getElementById("orders-list").innerHTML = state.orders.length
-        ? state.orders.map((o) => `<div style="padding:8px 0;border-bottom:1px solid var(--line);"><strong>#${o.id}</strong> · ${escapeHtml(o.date)} · ${escapeHtml(o.total)}<br><span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span></div>`).join("")
+        ? state.orders.map((o) => `
+            <div class="order-card-item">
+              <div style="min-width: 0;">
+                <strong>#${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <strong style="color: var(--pink-bright);">${escapeHtml(o.total)}</strong><br>
+                <span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span>
+              </div>
+              <button type="button" class="delete-order-btn" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
+            </div>
+          `).join("")
         : "Пока заказов нет.";
     }
 
