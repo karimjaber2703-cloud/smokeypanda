@@ -1391,6 +1391,18 @@
       cursor: pointer;
     }
 
+    .checkout-bar-btn {
+      background: var(--pink);
+      color: #fff;
+      border: 1px solid var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+      padding: 9px 14px;
+      font-weight: 900;
+      font-size: 12px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1698,6 +1710,7 @@
     </div>
     <div style="display: flex; gap: 8px;">
       <button type="button" class="toggle-cart-btn" onclick="toggleCartDrawer()">Состав</button>
+      <button type="button" class="checkout-bar-btn" onclick="openConfirmModal()">Оформить</button>
     </div>
   </div>
 
@@ -1802,7 +1815,7 @@
       return Number(val || 0).toFixed(2).replace(".", ",") + " €";
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+    function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
@@ -2060,20 +2073,6 @@
       }
     }
 
-    async function syncDeductStock(rawItems) {
-      try {
-        const res = await fetchWithTimeout(STOCK_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "deduct_stock", items: rawItems })
-        }, 6000);
-        const data = await res.json();
-        if (data?.ok && data.stock) applyStockMap(data.stock);
-      } catch (err) {
-        console.error("Ошибка списания остатков:", err);
-      }
-    }
-
     function starsString(rating) {
       const r = Math.min(5, Math.max(1, Number(rating) || 5));
       return "★".repeat(r) + "☆".repeat(5 - r);
@@ -2195,6 +2194,7 @@
 
     function renderSupportThread() {
       const box = document.getElementById("support-thread");
+      if (!box) return;
       if (!state.supportMessages.length) {
         box.innerHTML = `<div class="msg-bubble msg-bot">Здравствуйте! Напишите ваш вопрос в чат — мы ответим здесь, а при новом сообщении придёт уведомление.<div class="msg-meta">Smokey Panda</div></div>`;
         return;
@@ -2245,7 +2245,9 @@
           { method: "GET" },
           6000
         );
-        const data = await res.json();
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch (_) {}
         if (data?.ok && Array.isArray(data.replies)) {
           data.replies.forEach((rep) => {
             const rText = rep.text || rep.reply || "";
@@ -2288,6 +2290,10 @@
       const userId = getClientUserId();
       const timeStr = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
+      state.supportMessages.push({ from: "user", text, time: timeStr });
+      inp.value = "";
+      renderSupportThread();
+
       let delivered = false;
       let lastError = "";
 
@@ -2303,7 +2309,7 @@
             userId,
             supportChatId: SUPPORT_CHAT_ID
           })
-        }, 15000);
+        }, 12000);
         const rawText = await res.text();
         let data = null;
         try {
@@ -2320,20 +2326,23 @@
       }
 
       if (delivered) {
-        state.supportMessages.push({ from: "user", text, time: timeStr });
         state.supportMessages.push({
           from: "bot",
           senderLabel: "Smokey Panda",
           text: "Вопрос отправлен. Когда администратор ответит, ответ появится здесь и придёт уведомление.",
           time: timeStr
         });
-        localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
-        inp.value = "";
-        renderSupportThread();
       } else {
-        showNotice("Не удалось отправить: " + (lastError || "проверьте сеть"));
+        state.supportMessages.push({
+          from: "bot",
+          senderLabel: "Smokey Panda",
+          text: `Сообщение сохранено в чате, но доставка на сервер не прошла (${lastError || "проверьте Apps Script"}).`,
+          time: timeStr
+        });
       }
 
+      localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
+      renderSupportThread();
       btn.disabled = false;
     }
 
@@ -2638,13 +2647,13 @@
       renderCart();
     }
 
-    function dispatchOrderReliable(order) {
+    async function dispatchOrderReliable(order) {
       const tgUser = tg?.initDataUnsafe?.user || {};
       const clientUserId = getClientUserId();
       const numericTgId = tgUser.id ? Number(tgUser.id) : null;
       const tgUsername = tgUser.username ? `@${tgUser.username}` : (order.tgNick || "");
 
-      return fetchWithTimeout(STOCK_API_URL, {
+      const res = await fetchWithTimeout(STOCK_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
@@ -2660,20 +2669,16 @@
             telegramUsername: tgUsername
           }
         })
-      }, 15000)
-        .then(async (res) => {
-          const raw = await res.text();
-          let data = null;
-          try { data = JSON.parse(raw); } catch (_) {}
-          if (!res.ok || !data || data.ok === false) {
-            throw new Error((data && (data.error || data.description)) || raw.slice(0, 140) || `HTTP ${res.status}`);
-          }
-          return data;
-        })
-        .then((data) => {
-          if (data.stock) applyStockMap(data.stock);
-          return data;
-        });
+      }, 12000);
+
+      const raw = await res.text();
+      let data = null;
+      try { data = JSON.parse(raw); } catch (_) {}
+      if (!res.ok || !data || data.ok === false) {
+        throw new Error((data && (data.error || data.description)) || raw.slice(0, 140) || `HTTP ${res.status}`);
+      }
+      if (data.stock) applyStockMap(data.stock);
+      return data;
     }
 
     async function submitConfirmedOrder() {
@@ -2703,51 +2708,61 @@
         rawItems: pendingOrder.rawItems,
         itemsSum: pendingOrder.itemsSum,
         deliveryFee,
-        total: formatEur(grandTotalNum)
+        total: formatEur(grandTotalNum),
+        serverSent: false
       };
 
+      let serverResp = null;
+      let serverError = "";
+
       try {
-        const serverResp = await dispatchOrderReliable(order);
-
-        order.rawItems.forEach((it) => {
-          const p = PRODUCTS.find((x) => x.id === it.id);
-          if (p) p.stock = Math.max(0, p.stock - it.qty);
-        });
-
-        state.orders.unshift(order);
-        localStorage.setItem("tma_orders", JSON.stringify(state.orders));
-        state.cart = {};
-        pendingOrder = null;
-
-        document.getElementById("cart-drawer")?.classList.add("hidden");
-        document.getElementById("confirm-modal").classList.add("hidden");
-
-        renderCatalog();
-        renderFavorites();
-        renderCart();
-        renderOrders();
-
-        const dmStatus = serverResp?.dmSent
-          ? "Подтверждение отправлено вам в личные сообщения бота."
-          : (tgUser?.id
-              ? "Заказ передан в чат заказов (если бот ещё не писал вам — нажмите /start в боте)."
-              : "Заказ передан в чат заказов (открыто вне Telegram, без личного TG ID).");
-
-        openSuccessModal(
-          `Заказ #${order.id} оформлен`,
-          `
-            <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
-            <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
-            <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">${escapeHtml(dmStatus)}</div>
-          `
-        );
+        serverResp = await dispatchOrderReliable(order);
+        order.serverSent = true;
       } catch (err) {
-        showNotice("Ошибка отправки заказа: " + (err?.message || "проверьте Apps Script и сеть"));
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerText = "Отправить заказ";
-        }
+        serverError = err?.message || "сервер не ответил";
+      }
+
+      order.rawItems.forEach((it) => {
+        const p = PRODUCTS.find((x) => x.id === it.id);
+        if (p) p.stock = Math.max(0, p.stock - it.qty);
+      });
+
+      state.orders.unshift(order);
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      state.cart = {};
+      pendingOrder = null;
+
+      document.getElementById("cart-drawer")?.classList.add("hidden");
+      document.getElementById("confirm-modal").classList.add("hidden");
+
+      renderCatalog();
+      renderFavorites();
+      renderCart();
+      renderOrders();
+
+      let statusText = "";
+      if (order.serverSent) {
+        statusText = serverResp?.dmSent
+          ? "Заказ отправлен и подтверждение направлено в личные сообщения бота."
+          : (tgUser?.id
+              ? "Заказ передан в чат заказов (для получения личного сообщения нажмите /start в боте)."
+              : "Заказ передан в чат заказов.");
+      } else {
+        statusText = `Заказ сохранён в «Мои заказы», но отправка уведомления не удалась: ${serverError}.`;
+      }
+
+      openSuccessModal(
+        `Заказ #${order.id} оформлен`,
+        `
+          <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
+          <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">${escapeHtml(statusText)}</div>
+        `
+      );
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Отправить заказ";
       }
     }
 
