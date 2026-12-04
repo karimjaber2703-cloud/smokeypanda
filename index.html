@@ -40,7 +40,8 @@
       padding-bottom: 142px;
     }
 
-    body.modal-open {
+    body.modal-open,
+    body.chat-open {
       overflow: hidden;
     }
 
@@ -959,6 +960,171 @@
       background: var(--pink);
     }
 
+    /* Полноэкранный чат поддержки в стиле мессенджера */
+    .messenger-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 30, 158, 0.16), transparent 45%),
+        var(--bg);
+    }
+
+    .messenger-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #120d1b;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .messenger-peer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .messenger-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line-strong);
+      background: rgba(255, 30, 158, 0.18);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .messenger-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .messenger-status {
+      font-size: 11px;
+      color: var(--ok);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .messenger-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg-bubble {
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      line-height: 1.42;
+      max-width: 84%;
+      word-break: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(255, 30, 158, 0.34), rgba(255, 30, 158, 0.18));
+      border-color: var(--pink);
+      border-bottom-right-radius: 3px;
+      color: #fff;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: #161022;
+      border-bottom-left-radius: 3px;
+      color: #efe4f7;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .msg-bot .msg-meta {
+      text-align: left;
+    }
+
+    .messenger-footer {
+      background: #120d1b;
+      border-top: 1px solid var(--line);
+      padding: 10px 14px 14px;
+      flex-shrink: 0;
+    }
+
+    .messenger-composer {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .messenger-input {
+      flex: 1 1 auto;
+      min-height: 42px;
+      max-height: 120px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      line-height: 1.35;
+    }
+
+    .messenger-input:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
+    .messenger-send-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--pink);
+      background: var(--pink);
+      box-shadow: 0 0 14px var(--pink-glow);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .messenger-send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .order-card-item {
       padding: 10px 0;
       border-bottom: 1px solid var(--line);
@@ -1140,44 +1306,6 @@
     .review-stars { color: var(--star); font-size: 13px; }
     .review-text { font-size: 13px; color: #efe4f7; line-height: 1.4; }
 
-    .support-thread {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 300px;
-      overflow-y: auto;
-      padding: 10px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      margin-bottom: 12px;
-    }
-
-    .msg-bubble {
-      padding: 9px 12px;
-      border: 1px solid var(--line);
-      font-size: 13px;
-      line-height: 1.4;
-      max-width: 88%;
-    }
-
-    .msg-user {
-      align-self: flex-end;
-      background: rgba(255, 30, 158, 0.18);
-      border-color: var(--pink);
-    }
-
-    .msg-bot {
-      align-self: flex-start;
-      background: #140f1d;
-      color: #e6d7ef;
-    }
-
-    .msg-meta {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -1315,7 +1443,7 @@
         </div>
       </div>
       <div class="nav-right">
-        <button type="button" class="icon-circle-btn chat-btn" id="header-chat-btn" onclick="openSectionModal('support')" aria-label="Чат поддержки" title="Чат поддержки">
+        <button type="button" class="icon-circle-btn chat-btn" id="header-chat-btn" onclick="openSupportChat()" aria-label="Чат поддержки" title="Чат поддержки">
           <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 6h10v2H7v-2zm0 4h7v2H7v-2z"/></svg>
           <span class="unread-dot hidden" id="header-chat-badge">0</span>
         </button>
@@ -1347,7 +1475,7 @@
         </div>
         <div class="hero-cta-row">
           <button type="button" class="hero-btn" onclick="scrollToCatalog()">К каталогу</button>
-          <button type="button" class="hero-btn-ghost" onclick="openSectionModal('support')">Написать в поддержку</button>
+          <button type="button" class="hero-btn-ghost" onclick="openSupportChat()">Написать в поддержку</button>
         </div>
       </div>
       <div class="hero-panda-clean" id="hero-panda-box"></div>
@@ -1399,6 +1527,36 @@
 
     <div id="view-catalog" class="grid"></div>
   </div>
+
+  <!-- Полноэкранный чат поддержки в стиле мессенджера -->
+  <section id="messenger-support" class="messenger-screen hidden" aria-label="Чат поддержки Smokey Panda">
+    <div class="messenger-header">
+      <div class="messenger-peer">
+        <button type="button" class="back-nav-btn" onclick="closeSupportChat()">← Назад</button>
+        <div class="messenger-avatar">SP</div>
+        <div style="min-width: 0;">
+          <div class="messenger-title">Smokey Panda · Поддержка</div>
+          <div class="messenger-status">Чат с поддержкой · ответы приходят сюда</div>
+        </div>
+      </div>
+      <button type="button" class="mini-btn" onclick="pollSupportReplies(true)">Обновить</button>
+    </div>
+
+    <div class="messenger-body" id="support-thread"></div>
+
+    <div class="messenger-footer">
+      <div class="messenger-composer">
+        <textarea
+          id="support-msg-input"
+          class="messenger-input"
+          rows="1"
+          placeholder="Написать сообщение..."
+          onkeydown="onSupportInputKeydown(event)"
+        ></textarea>
+        <button type="button" class="messenger-send-btn" id="send-support-btn" onclick="sendSupportMessage()">Отправить</button>
+      </div>
+    </div>
+  </section>
 
   <div id="modal-favorites" class="section-modal-backdrop hidden" onclick="closeSectionModal('favorites', event)">
     <div class="section-modal-card" onclick="event.stopPropagation()">
@@ -1452,31 +1610,6 @@
       <button type="button" class="primary-btn" id="publish-review-btn" onclick="submitReview()">Опубликовать</button>
 
       <div id="reviews-list" style="margin-top: 16px;">Загрузка отзывов...</div>
-    </div>
-  </div>
-
-  <div id="modal-support" class="section-modal-backdrop hidden" onclick="closeSectionModal('support', event)">
-    <div class="section-modal-card narrow" onclick="event.stopPropagation()">
-      <div class="section-modal-top">
-        <div>
-          <h3 class="section-modal-title">SmokeyPanda | Поддержка</h3>
-          <div style="font-size: 11.5px; color: var(--muted);">Ответы на вопросы появляются здесь в чате + приходит уведомление</div>
-        </div>
-        <div style="display: flex; gap: 6px; align-items: center;">
-          <button type="button" class="mini-btn" onclick="pollSupportReplies(true)">Обновить</button>
-          <button type="button" class="back-nav-btn" onclick="closeSectionModal('support')">← Закрыть</button>
-        </div>
-      </div>
-
-      <div class="support-thread" id="support-thread">
-        <div class="msg-bubble msg-bot">
-          Напишите ваш вопрос — ответ от поддержки придёт прямо в этот чат, и вам придёт уведомление.
-        </div>
-      </div>
-
-      <label for="support-msg-input">Сообщение в поддержку</label>
-      <textarea id="support-msg-input" placeholder="Опишите ваш вопрос или задачу..."></textarea>
-      <button type="button" class="primary-btn" id="send-support-btn" onclick="sendSupportMessage()">Отправить вопрос</button>
     </div>
   </div>
 
@@ -1758,6 +1891,7 @@
 
     let activeCategory = "all";
     let openSectionModalName = null;
+    let isSupportChatOpen = false;
     let savedScrollY = 0;
     let flippedCardIds = new Set();
     let selectedRating = 5;
@@ -1780,7 +1914,7 @@
     }
 
     function showReplyNotification(replyText) {
-      if (openSectionModalName === "support") {
+      if (isSupportChatOpen) {
         state.unreadSupportCount = 0;
         localStorage.setItem("tma_support_unread", "0");
         updateChatBadge();
@@ -1807,9 +1941,36 @@
       }
     }
 
+    function openSupportChat() {
+      if (!openSectionModalName && !isSupportChatOpen) {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+      }
+      isSupportChatOpen = true;
+      document.body.classList.add("chat-open");
+      document.getElementById("messenger-support")?.classList.remove("hidden");
+      document.getElementById("header-chat-btn")?.classList.add("active");
+
+      state.unreadSupportCount = 0;
+      localStorage.setItem("tma_support_unread", "0");
+      document.getElementById("reply-toast")?.classList.add("hidden");
+      updateChatBadge();
+      renderSupportThread();
+      pollSupportReplies(false);
+    }
+
+    function closeSupportChat() {
+      isSupportChatOpen = false;
+      document.body.classList.remove("chat-open");
+      document.getElementById("messenger-support")?.classList.add("hidden");
+      document.getElementById("header-chat-btn")?.classList.remove("active");
+      if (!openSectionModalName) {
+        window.scrollTo({ top: savedScrollY, behavior: "instant" });
+      }
+    }
+
     function openSupportFromToast() {
       document.getElementById("reply-toast")?.classList.add("hidden");
-      openSectionModal("support");
+      openSupportChat();
     }
 
     function updateFavoritesCounters() {
@@ -1819,31 +1980,22 @@
     }
 
     function openSectionModal(sectionName) {
-      if (!openSectionModalName) {
+      if (!openSectionModalName && !isSupportChatOpen) {
         savedScrollY = window.scrollY || window.pageYOffset || 0;
       }
       openSectionModalName = sectionName;
       document.body.classList.add("modal-open");
 
-      ["favorites", "reviews", "support", "orders", "profile"].forEach((s) => {
+      ["favorites", "reviews", "orders", "profile"].forEach((s) => {
         document.getElementById(`modal-${s}`).classList.toggle("hidden", s !== sectionName);
       });
 
       document.getElementById("menu-btn-favorites")?.classList.toggle("active", sectionName === "favorites");
       document.getElementById("menu-btn-orders")?.classList.toggle("active", sectionName === "orders");
       document.getElementById("header-profile-btn")?.classList.toggle("active", sectionName === "profile");
-      document.getElementById("header-chat-btn")?.classList.toggle("active", sectionName === "support");
 
       if (sectionName === "favorites") renderFavorites();
       if (sectionName === "reviews") renderReviewsUI();
-      if (sectionName === "support") {
-        state.unreadSupportCount = 0;
-        localStorage.setItem("tma_support_unread", "0");
-        document.getElementById("reply-toast")?.classList.add("hidden");
-        updateChatBadge();
-        renderSupportThread();
-        pollSupportReplies(false);
-      }
       if (sectionName === "orders") renderOrders();
       if (sectionName === "profile") applyProfileUI();
 
@@ -1856,12 +2008,12 @@
       if (sectionName) {
         document.getElementById(`modal-${sectionName}`)?.classList.add("hidden");
       } else {
-        ["favorites", "reviews", "support", "orders", "profile"].forEach((s) => {
+        ["favorites", "reviews", "orders", "profile"].forEach((s) => {
           document.getElementById(`modal-${s}`)?.classList.add("hidden");
         });
       }
 
-      const stillOpen = ["favorites", "reviews", "support", "orders", "profile"].find(
+      const stillOpen = ["favorites", "reviews", "orders", "profile"].find(
         (s) => !document.getElementById(`modal-${s}`)?.classList.contains("hidden")
       );
 
@@ -1869,11 +2021,12 @@
       document.getElementById("menu-btn-favorites")?.classList.toggle("active", openSectionModalName === "favorites");
       document.getElementById("menu-btn-orders")?.classList.toggle("active", openSectionModalName === "orders");
       document.getElementById("header-profile-btn")?.classList.toggle("active", openSectionModalName === "profile");
-      document.getElementById("header-chat-btn")?.classList.toggle("active", openSectionModalName === "support");
 
       if (!openSectionModalName) {
         document.body.classList.remove("modal-open");
-        window.scrollTo({ top: savedScrollY, behavior: "instant" });
+        if (!isSupportChatOpen) {
+          window.scrollTo({ top: savedScrollY, behavior: "instant" });
+        }
       }
     }
 
@@ -2043,7 +2196,7 @@
     function renderSupportThread() {
       const box = document.getElementById("support-thread");
       if (!state.supportMessages.length) {
-        box.innerHTML = `<div class="msg-bubble msg-bot">Напишите ваш вопрос — ответ от поддержки придёт прямо в этот чат, и вам придёт уведомление.</div>`;
+        box.innerHTML = `<div class="msg-bubble msg-bot">Здравствуйте! Напишите ваш вопрос в чат — мы ответим здесь, а при новом сообщении придёт уведомление.<div class="msg-meta">Smokey Panda</div></div>`;
         return;
       }
       box.innerHTML = state.supportMessages.map((m) => `
@@ -2108,6 +2261,13 @@
 
       if (manualTrigger && !foundNew) {
         renderSupportThread();
+      }
+    }
+
+    function onSupportInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendSupportMessage();
       }
     }
 
@@ -2212,6 +2372,7 @@
     }
 
     function scrollToCatalog() {
+      closeSupportChat();
       closeSectionModal();
       document.getElementById("catalog-section-bar")?.scrollIntoView({ behavior: "smooth" });
     }
@@ -2477,25 +2638,52 @@
       renderCart();
     }
 
-    function dispatchOrderInBackground(order) {
-      fetchWithTimeout(STOCK_API_URL, {
+    function dispatchOrderReliable(order) {
+      const tgUser = tg?.initDataUnsafe?.user || {};
+      const clientUserId = getClientUserId();
+      const numericTgId = tgUser.id ? Number(tgUser.id) : null;
+      const tgUsername = tgUser.username ? `@${tgUser.username}` : (order.tgNick || "");
+
+      return fetchWithTimeout(STOCK_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "new_order",
           ordersChatId: ORDERS_CHAT_ID,
-          order
+          supportChatId: SUPPORT_CHAT_ID,
+          clientUserId,
+          telegramUserId: numericTgId,
+          telegramUsername: tgUsername,
+          order: {
+            ...order,
+            telegramUserId: numericTgId,
+            telegramUsername: tgUsername
+          }
         })
-      }, 6000).catch(() => {});
-
-      syncDeductStock(order.rawItems);
+      }, 15000)
+        .then(async (res) => {
+          const raw = await res.text();
+          let data = null;
+          try { data = JSON.parse(raw); } catch (_) {}
+          if (!res.ok || !data || data.ok === false) {
+            throw new Error((data && (data.error || data.description)) || raw.slice(0, 140) || `HTTP ${res.status}`);
+          }
+          return data;
+        })
+        .then((data) => {
+          if (data.stock) applyStockMap(data.stock);
+          return data;
+        });
     }
 
-    function submitConfirmedOrder() {
+    async function submitConfirmedOrder() {
       if (!pendingOrder) return;
 
       const submitBtn = document.getElementById("submit-order-btn");
-      if (submitBtn) submitBtn.disabled = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Отправка...";
+      }
 
       const tgUser = tg?.initDataUnsafe?.user;
       const deliveryFee = modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0;
@@ -2513,39 +2701,54 @@
         items: pendingOrder.items,
         orderLines: pendingOrder.orderLines,
         rawItems: pendingOrder.rawItems,
+        itemsSum: pendingOrder.itemsSum,
+        deliveryFee,
         total: formatEur(grandTotalNum)
       };
 
-      pendingOrder = null;
+      try {
+        const serverResp = await dispatchOrderReliable(order);
 
-      order.rawItems.forEach((it) => {
-        const p = PRODUCTS.find((x) => x.id === it.id);
-        if (p) p.stock = Math.max(0, p.stock - it.qty);
-      });
+        order.rawItems.forEach((it) => {
+          const p = PRODUCTS.find((x) => x.id === it.id);
+          if (p) p.stock = Math.max(0, p.stock - it.qty);
+        });
 
-      state.orders.unshift(order);
-      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
-      state.cart = {};
-      document.getElementById("cart-drawer")?.classList.add("hidden");
-      document.getElementById("confirm-modal").classList.add("hidden");
-      if (submitBtn) submitBtn.disabled = false;
+        state.orders.unshift(order);
+        localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+        state.cart = {};
+        pendingOrder = null;
 
-      renderCatalog();
-      renderFavorites();
-      renderCart();
-      renderOrders();
+        document.getElementById("cart-drawer")?.classList.add("hidden");
+        document.getElementById("confirm-modal").classList.add("hidden");
 
-      dispatchOrderInBackground(order);
+        renderCatalog();
+        renderFavorites();
+        renderCart();
+        renderOrders();
 
-      const modalSummaryHtml = `
-        <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
-        <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
-        <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">
-          Заказ записан и передан в обработку. Заказ доступен в разделе «Мои заказы».
-        </div>
-      `;
+        const dmStatus = serverResp?.dmSent
+          ? "Подтверждение отправлено вам в личные сообщения бота."
+          : (tgUser?.id
+              ? "Заказ передан в чат заказов (если бот ещё не писал вам — нажмите /start в боте)."
+              : "Заказ передан в чат заказов (открыто вне Telegram, без личного TG ID).");
 
-      openSuccessModal(`Заказ #${order.id} оформлен`, modalSummaryHtml);
+        openSuccessModal(
+          `Заказ #${order.id} оформлен`,
+          `
+            <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} принят</div>
+            <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">${escapeHtml(dmStatus)}</div>
+          `
+        );
+      } catch (err) {
+        showNotice("Ошибка отправки заказа: " + (err?.message || "проверьте Apps Script и сеть"));
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Отправить заказ";
+        }
+      }
     }
 
     function deleteOrder(orderId) {
