@@ -1364,7 +1364,7 @@
 
     <div class="section-bar" id="catalog-section-bar">
       <h2 class="section-title">ВИТРИНА</h2>
-      <div class="section-meta" id="catalog-count-meta">18 ВКУСОВ</div>
+      <div class="section-meta" id="catalog-count-meta">16 ВКУСОВ</div>
     </div>
 
     <div class="controls-row">
@@ -1631,7 +1631,7 @@
 
     const ORDERS_CHAT_ID = -5451488849;
     const SUPPORT_CHAT_ID = -5537168907;
-    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbxTavrmH8AfY05EFGiEYs4xsOFTLPWEs87Sg6ridOUoUrQjK7kmdzGbGzY8y6t3p779zw/exec";
+    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbwcjybfRHIkdYWXuVvOnocciE6a1yMzW3T4aNI8_0IYNjnNFDISQutN5GqudydhIIM/exec";
     const DELIVERY_FEE = 5.0;
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
@@ -1639,24 +1639,22 @@
     const TELEGRAM_CHANNEL_URL = "https://t.me/+ndLtNvLc_-g3ZjU6";
 
     const PRODUCTS = [
-      { id: 1, brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 10, img: "./blueberry-sour-raspberry.jpg", desc: "Яркий микс спелой черники и кисло-сладкой малины.", cooling: "Лёгкий освежающий фон", profile: "Ягодный, кисло-сладкий" },
-      { id: 2, brand: "ELFLIQ", flavor: "Blue Razz Lemonade", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 8, img: "./blue-razz-lemonade.jpg", desc: "Игристый лимонад с синей малиной и цитрусовой свежестью.", cooling: "Освежающий лимонад", profile: "Ягодно-цитрусовый напиток" },
-      { id: 3, brand: "ELFLIQ", flavor: "Watermelon", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 6, img: "./watermelon.jpg", desc: "Сладкий сочный арбуз с чистым летним вкусом.", cooling: "Без выраженного холодка", profile: "Сладкий арбуз" },
-      { id: 4, brand: "ELFLIQ", flavor: "Peach Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 7, img: "./peach-ice.jpg", desc: "Спелый сладкий персик в сочетании с морозной свежестью.", cooling: "Средний холодок", profile: "Персик со льдом" },
-      { id: 5, brand: "ELFLIQ", flavor: "Kiwi Passion Fruit Guava", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 5, img: "./kiwi-passion-fruit-guava.jpg", desc: "Тропическое трио из киви, маракуйи и гуавы.", cooling: "Лёгкая прохлада", profile: "Тропические фрукты" },
-      { id: 6, brand: "ELFLIQ", flavor: "Strawberry Raspberry Cherry Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 9, img: "./strawberry-raspberry-cherry-ice.jpg", desc: "Ягодный микс клубники, малины и вишни со льдом.", cooling: "Освежающий холодок", profile: "Ягоды и вишня со льдом" },
-      { id: 7, brand: "ELFLIQ", flavor: "Apple Peach", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4, img: "./apple-peach.jpg", desc: "Хрустящее яблоко и нежный персик.", cooling: "Мягкий без холодка", profile: "Яблоко и персик" },
-      { id: 8, brand: "ELFLIQ", flavor: "Strawberry Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 10, img: "./strawberry-ice.jpg", desc: "Сладкая садовая клубника с прохладой.", cooling: "Средний холодок", profile: "Клубника со льдом" },
-      { id: 9, brand: "ELFLIQ", flavor: "Pink Lemonade", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 6, img: "./pink-lemonade.jpg", desc: "Розовый лимонад с ягодной кислинкой.", cooling: "Освежающий напиток", profile: "Ягодный лимонад" },
-      { id: 10, brand: "ELFLIQ", flavor: "Grape", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 5, img: "./grape.jpg", desc: "Насыщенный тёмный виноград.", cooling: "Лёгкая прохлада", profile: "Тёмный виноград" },
-      { id: 11, brand: "ELFLIQ", flavor: "Sour Apple", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 5, img: "./sour-apple.jpg", desc: "Бодрящее зелёное яблоко с кислинкой.", cooling: "Лёгкий освежающий акцент", profile: "Кислое яблоко" },
-      { id: 12, brand: "ELFLIQ", flavor: "Cherry Cola", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "Новинка", stock: 2, img: "./cherry-cola.jpg", desc: "Классическая кола со спелой вишней.", cooling: "Лёгкая шипучая прохлада", profile: "Вишнёвая кола" },
-      { id: 13, brand: "ELFLIQ", flavor: "Spearmint", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "Мята", stock: 6, img: "./spearmint.jpg", desc: "Чистая садовая мята.", cooling: "Свежая мята", profile: "Классическая мята" },
-      { id: 14, brand: "ELFLIQ", flavor: "Strawberry Kiwi", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 7, img: "./strawberry-kiwi.jpg", desc: "Клубника в паре с сочным киви.", cooling: "Без холодка", profile: "Клубника и киви" },
-      { id: 15, brand: "ELFLIQ", flavor: "Strawberry Banana", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 5, img: "./strawberry-banana.jpg", desc: "Спелый банан и сладкая клубника.", cooling: "Без холодка", profile: "Клубника и банан" },
-      { id: 16, brand: "ELFLIQ", flavor: "ElfBull Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Энерджи", stock: 4, img: "./elfbull-ice.jpg", desc: "Яркий вкус энергетика с холодком.", cooling: "Выраженный холодок", profile: "Энергетик со льдом" },
-      { id: 17, brand: "ELFLIQ", flavor: "Pineapple Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 6, img: "./pineapple-ice.jpg", desc: "Сочный тропический ананас с холодком.", cooling: "Средний холодок", profile: "Ананас со льдом" },
-      { id: 18, brand: "ELFLIQ", flavor: "Apple Pear", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "Новинка", stock: 7, img: "./apple-pear.jpg", desc: "Зелёное яблоко и спелая груша.", cooling: "Лёгкая прохлада", profile: "Яблоко и груша" }
+      { id: 1, brand: "ELFLIQ", flavor: "Blueberry Sour Raspberry", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 5, img: "./blueberry-sour-raspberry.jpg", desc: "Яркий микс спелой черники и кисло-сладкой малины.", cooling: "Лёгкий освежающий фон", profile: "Ягодный, кисло-сладкий" },
+      { id: 2, brand: "ELFLIQ", flavor: "Blueberry Rose Mint", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "Новинка", stock: 3, img: "./blueberry-rose-mint.jpg", desc: "Сочетание черники, цветочных нот розы и свежей мяты.", cooling: "Освежающая мята", profile: "Ягодно-цветочный с мятой" },
+      { id: 3, brand: "ELFLIQ", flavor: "Jasmine Raspberry", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "Новинка", stock: 2, img: "./jasmine-raspberry.jpg", desc: "Ароматная малина с утончёнными нотами жасмина.", cooling: "Без выраженного холодка", profile: "Малина и жасмин" },
+      { id: 4, brand: "ELFLIQ", flavor: "Raspberry Lychee", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 3, img: "./raspberry-lychee.jpg", desc: "Спелая малина в паре с экзотическим сладким личи.", cooling: "Лёгкая прохлада", profile: "Малина и личи" },
+      { id: 5, brand: "ELFLIQ", flavor: "Strawberry Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 3, img: "./strawberry-ice.jpg", desc: "Сладкая садовая клубника с прохладой.", cooling: "Средний холодок", profile: "Клубника со льдом" },
+      { id: 6, brand: "ELFLIQ", flavor: "Ocean Mint", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "Мята", stock: 3, img: "./ocean-mint.jpg", desc: "Бодрящая морская свежесть и прохладная мята.", cooling: "Освежающая мята", profile: "Морская мята" },
+      { id: 7, brand: "ELFLIQ", flavor: "Elf Jack", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 4, img: "./elf-jack.jpg", desc: "Яркий фруктово-ягодный микс с сочным послевкусием.", cooling: "Лёгкая прохлада", profile: "Ягодно-фруктовый микс" },
+      { id: 8, brand: "ELFLIQ", flavor: "Apple Pear", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4, img: "./apple-pear.jpg", desc: "Зелёное яблоко и спелая груша.", cooling: "Лёгкая прохлада", profile: "Яблоко и груша" },
+      { id: 9, brand: "ELFLIQ", flavor: "Kiwi Passion Fruit Guava", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ТОП", stock: 4, img: "./kiwi-passion-fruit-guava.jpg", desc: "Тропическое трио из киви, маракуйи и гуавы.", cooling: "Лёгкая прохлада", profile: "Тропические фрукты" },
+      { id: 10, brand: "ELFLIQ", flavor: "Sour Apple", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4, img: "./sour-apple.jpg", desc: "Бодрящее зелёное яблоко с кислинкой.", cooling: "Лёгкий освежающий акцент", profile: "Кислое яблоко" },
+      { id: 11, brand: "ELFLIQ", flavor: "Peach Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Холодок", stock: 4, img: "./peach-ice.jpg", desc: "Спелый сладкий персик в сочетании с морозной свежестью.", cooling: "Средний холодок", profile: "Персик со льдом" },
+      { id: 12, brand: "ELFLIQ", flavor: "Watermelon", cat: "fruit", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 5, img: "./watermelon.jpg", desc: "Сладкий сочный арбуз с чистым летним вкусом.", cooling: "Без выраженного холодка", profile: "Сладкий арбуз" },
+      { id: 13, brand: "ELFLIQ", flavor: "Cherry Cola", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "ХИТ", stock: 5, img: "./cherry-cola.jpg", desc: "Классическая кола со спелой вишней.", cooling: "Лёгкая шипучая прохлада", profile: "Вишнёвая кола" },
+      { id: 14, brand: "ELFLIQ", flavor: "ElfBull Ice", cat: "ice", meta: "50 мг · 30 мл", price: 13.0, badge: "Энерджи", stock: 4, img: "./elfbull-ice.jpg", desc: "Яркий вкус энергетика с холодком.", cooling: "Выраженный холодок", profile: "Энергетик со льдом" },
+      { id: 15, brand: "ELFLIQ", flavor: "Pink Lemonade", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4, img: "./pink-lemonade.jpg", desc: "Розовый лимонад с ягодной кислинкой.", cooling: "Освежающий напиток", profile: "Ягодный лимонад" },
+      { id: 16, brand: "ELFLIQ", flavor: "Blue Razz Lemonade", cat: "drink", meta: "50 мг · 30 мл", price: 13.0, badge: "", stock: 4, img: "./blue-razz-lemonade.jpg", desc: "Игристый лимонад с синей малиной и цитрусовой свежестью.", cooling: "Освежающий лимонад", profile: "Ягодно-цитрусовый напиток" }
     ];
 
     function escapeHtml(str) {
@@ -2145,7 +2143,7 @@
             userId,
             supportChatId: SUPPORT_CHAT_ID
           })
-        }, 7000);
+        }, 15000);
         const rawText = await res.text();
         let data = null;
         try {
@@ -2155,7 +2153,7 @@
         if (res.ok && data && data.ok) {
           delivered = true;
         } else {
-          lastError = (data && data.error) || `HTTP ${res.status}`;
+          lastError = (data && (data.error || data.description)) || (rawText ? rawText.slice(0, 120) : `HTTP ${res.status}`);
         }
       } catch (err) {
         lastError = err && err.message ? err.message : String(err);
