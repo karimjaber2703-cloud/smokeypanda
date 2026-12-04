@@ -71,12 +71,6 @@
     .icon-circle-btn.tg-btn svg { width: 16px; height: 16px; fill: currentColor; transform: translateX(-1px); }
     .icon-circle-btn.profile-btn svg, .icon-circle-btn.chat-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
-    .unread-dot {
-      position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px;
-      border-radius: 999px; background: var(--pink); color: #fff; border: 1px solid #fff;
-      font-size: 9px; font-weight: 900; line-height: 13px; text-align: center;
-    }
-
     .badge-18-btn {
       border: 1px solid var(--line-strong); background: rgba(255, 30, 158, 0.18); color: #fff;
       padding: 5px 10px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
@@ -382,13 +376,6 @@
     .review-stars { color: var(--star); font-size: 13px; }
     .review-text { font-size: 13px; color: #efe4f7; line-height: 1.4; }
 
-    .toast-banner {
-      position: fixed; top: 14px; left: 14px; right: 14px; max-width: 560px; margin: 0 auto; z-index: 60;
-      background: linear-gradient(135deg, #271036 0%, #140b1d 100%); border: 1px solid var(--pink);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 18px var(--pink-glow);
-      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-    }
-
     .cart-drawer {
       position: fixed; left: 14px; right: 14px; bottom: 84px; max-width: 1152px; margin: 0 auto;
       background: #140e1d; border: 1px solid var(--pink); padding: 14px 16px; z-index: 25; max-height: 60vh; overflow-y: auto;
@@ -422,14 +409,6 @@
   </style>
 </head>
 <body>
-  <div id="reply-toast" class="toast-banner hidden" onclick="openSupportFromToast()">
-    <div style="min-width: 0;">
-      <div style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--pink-bright);">Новый ответ от Smokey Panda</div>
-      <div id="reply-toast-text" style="font-size: 12.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
-    </div>
-    <span class="mini-btn">Открыть чат</span>
-  </div>
-
   <div class="container">
     <header class="editorial-nav">
       <div class="nav-brand">
@@ -442,7 +421,6 @@
       <div class="nav-right">
         <button type="button" class="icon-circle-btn chat-btn" id="header-chat-btn" onclick="openSupportChat()" aria-label="Чат поддержки" title="Чат поддержки">
           <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm3 6h10v2H7v-2zm0 4h7v2H7v-2z"/></svg>
-          <span class="unread-dot hidden" id="header-chat-badge">0</span>
         </button>
         <button type="button" class="icon-circle-btn profile-btn" id="header-profile-btn" onclick="openSectionModal('profile')" aria-label="Профиль" title="Профиль">
           <svg viewBox="0 0 24 24"><path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5zm0 2.2c-4.35 0-8 2.15-8 4.8v1.5h16V19c0-2.65-3.65-4.8-8-4.8z"/></svg>
@@ -458,7 +436,7 @@
       <div class="hero-copy-col">
         <h1 class="hero-headline">SMOKEY<br /><span>PANDA™</span></h1>
         <p class="hero-desc" id="welcome-box">
-          Добро пожаловать в Smokey Panda. Выбирайте вкусы в витрине, оставляйте отзывы и пишите в поддержку при любых вопросах.
+          Добро пожаловать в Smokey Panda. Выбирайте вкусы в витрине, оставляйте отзывы и пишите в поддержку в боте.
         </p>
         <div class="hero-specs">
           <div class="hero-spec-box">
@@ -529,10 +507,10 @@
         <div class="messenger-avatar">SP</div>
         <div style="min-width: 0;">
           <div class="messenger-title">Smokey Panda · Поддержка</div>
-          <div class="messenger-status">Чат с поддержкой · ответы приходят сюда</div>
+          <div class="messenger-status">Отправка напрямую в чат бота</div>
         </div>
       </div>
-      <button type="button" class="mini-btn" onclick="pollSupportReplies(true)">Обновить</button>
+      <button type="button" class="mini-btn" onclick="openBotDirectly()">Открыть бота</button>
     </div>
 
     <div class="messenger-body" id="support-thread"></div>
@@ -543,7 +521,7 @@
           id="support-msg-input"
           class="messenger-input"
           rows="1"
-          placeholder="Написать сообщение..."
+          placeholder="Написать сообщение в поддержку..."
           onkeydown="onSupportInputKeydown(event)"
         ></textarea>
         <button type="button" class="messenger-send-btn" id="send-support-btn" onclick="sendSupportMessage()">Отправить</button>
@@ -566,10 +544,6 @@
       <div class="section-modal-top">
         <h3 class="section-modal-title">Отзывы покупателей</h3>
         <button type="button" class="back-nav-btn" onclick="closeSectionModal('reviews')">← Назад</button>
-      </div>
-      <div class="panel-head">
-        <span style="font-size: 12px; color: var(--muted);">Актуальные оценки и отзывы</span>
-        <button type="button" class="mini-btn" onclick="fetchRemoteReviewsAndStock()">Обновить</button>
       </div>
       <div class="reviews-summary-card">
         <div>
@@ -596,7 +570,7 @@
         <span>Эмодзи можно</span>
       </div>
       <button type="button" class="primary-btn" id="publish-review-btn" onclick="submitReview()">Опубликовать</button>
-      <div id="reviews-list" style="margin-top: 16px;">Загрузка отзывов...</div>
+      <div id="reviews-list" style="margin-top: 16px;">Отзывов пока нет.</div>
     </div>
   </div>
 
@@ -726,7 +700,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="secondary-btn" onclick="closeConfirmModal()">Назад</button>
-        <button type="button" class="primary-btn" id="submit-order-btn" onclick="submitConfirmedOrder()">Отправить заказ</button>
+        <button type="button" class="primary-btn" id="submit-order-btn" onclick="submitConfirmedOrder()">Отправить в бота</button>
       </div>
     </div>
   </div>
@@ -750,9 +724,8 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#07060a");
     }
 
-    const ORDERS_CHAT_ID = -5451488849;
-    const SUPPORT_CHAT_ID = -5537168907;
-    const STOCK_API_URL = "https://script.google.com/macros/s/AKfycbyhDuWVUSWY7O2mA20GDZOr45lVp-kJ4L8fRcaqEw8u4-7h-gNgn0lphAqOKXe7C8Tx8w/exec";
+    // Укажите username вашего бота без @ (например, "SmokeyPanda_Bot")
+    const BOT_USERNAME = "SmokeyPandaBot";
     const DELIVERY_FEE = 5.0;
     const BRAND_LOGO_SRC = "./logo.png";
     const HERO_PANDA_SRC = "./panda-hero.png";
@@ -790,16 +763,39 @@
       return Number(val || 0).toFixed(2).replace(".", ",") + " €";
     }
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { if (controller) controller.abort(); }, timeoutMs);
-      const merged = controller ? { ...options, signal: controller.signal } : options;
-      return fetch(url, merged).finally(() => clearTimeout(timer));
-    }
-
     function showNotice(msg) {
       if (tg && tg.showAlert) tg.showAlert(msg);
       else alert(msg);
+    }
+
+    function sanitizeStartParam(raw) {
+      return String(raw || "")
+        .replace(/[^A-Za-z0-9_-]/g, "_")
+        .slice(0, 64);
+    }
+
+    function openBotWithStart(startCode) {
+      const cleanBot = String(BOT_USERNAME || "").replace(/^@/, "").trim();
+      if (!cleanBot) {
+        showNotice("Укажите BOT_USERNAME в коде index.html.");
+        return;
+      }
+      const param = sanitizeStartParam(startCode);
+      const url = param
+        ? `https://t.me/${encodeURIComponent(cleanBot)}?start=${encodeURIComponent(param)}`
+        : `https://t.me/${encodeURIComponent(cleanBot)}`;
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else if (tg && typeof tg.openLink === "function") {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function openBotDirectly() {
+      openBotWithStart("support");
     }
 
     function openTelegramModal() { document.getElementById("telegram-modal").classList.remove("hidden"); }
@@ -833,23 +829,11 @@
     const savedProfile = JSON.parse(localStorage.getItem("tma_profile") || "null") || {};
     const initialTgNick = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "";
 
-    function getClientUserId() {
-      const tgId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
-      if (tgId) return tgId;
-      let fallbackId = localStorage.getItem("tma_client_uid");
-      if (!fallbackId) {
-        fallbackId = "web_" + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem("tma_client_uid", fallbackId);
-      }
-      return fallbackId;
-    }
-
     const state = {
       cart: {},
       favorites: JSON.parse(localStorage.getItem("tma_favorites") || "[]").map(Number),
       reviews: JSON.parse(localStorage.getItem("tma_reviews_cache") || "[]"),
       supportMessages: JSON.parse(localStorage.getItem("tma_support_msgs") || "[]"),
-      unreadSupportCount: Number(localStorage.getItem("tma_support_unread") || "0") || 0,
       profile: {
         name: savedProfile.name || tg?.initDataUnsafe?.user?.first_name || "",
         city: savedProfile.city || "",
@@ -873,62 +857,6 @@
     let pendingAddAction = null;
     let modalDeliveryChoice = "Встреча / Самовывоз";
     let modalItemsSum = 0;
-    let toastTimer = null;
-
-    async function postToBackend(payloadObj) {
-      try {
-        const res = await fetchWithTimeout(STOCK_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          body: JSON.stringify(payloadObj)
-        }, 12000);
-        const raw = await res.text();
-        let data = null;
-        try { data = JSON.parse(raw); } catch (_) {}
-
-        if (!res.ok) {
-          return { ok: false, error: (data && data.error) || `HTTP ${res.status}` };
-        }
-        if (data && data.ok === false) {
-          return { ok: false, error: data.error || "Ошибка на стороне скрипта" };
-        }
-        return { ok: true, data: data || { ok: true } };
-      } catch (err) {
-        return { ok: false, error: err?.message || "Ошибка сети или доступа к URL" };
-      }
-    }
-
-    function updateChatBadge() {
-      const badge = document.getElementById("header-chat-badge");
-      if (!badge) return;
-      if (state.unreadSupportCount > 0) {
-        badge.innerText = String(state.unreadSupportCount);
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-    }
-
-    function showReplyNotification(replyText) {
-      if (isSupportChatOpen) {
-        state.unreadSupportCount = 0;
-        localStorage.setItem("tma_support_unread", "0");
-        updateChatBadge();
-        return;
-      }
-      state.unreadSupportCount += 1;
-      localStorage.setItem("tma_support_unread", String(state.unreadSupportCount));
-      updateChatBadge();
-
-      const toast = document.getElementById("reply-toast");
-      const toastText = document.getElementById("reply-toast-text");
-      if (toast && toastText) {
-        toastText.innerText = replyText || "Администратор ответил на ваш вопрос";
-        toast.classList.remove("hidden");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.add("hidden"), 7000);
-      }
-    }
 
     function openSupportChat() {
       if (!openSectionModalName && !isSupportChatOpen) savedScrollY = window.scrollY || 0;
@@ -936,12 +864,7 @@
       document.body.classList.add("chat-open");
       document.getElementById("messenger-support")?.classList.remove("hidden");
       document.getElementById("header-chat-btn")?.classList.add("active");
-      state.unreadSupportCount = 0;
-      localStorage.setItem("tma_support_unread", "0");
-      document.getElementById("reply-toast")?.classList.add("hidden");
-      updateChatBadge();
       renderSupportThread();
-      pollSupportReplies(false);
     }
 
     function closeSupportChat() {
@@ -950,11 +873,6 @@
       document.getElementById("messenger-support")?.classList.add("hidden");
       document.getElementById("header-chat-btn")?.classList.remove("active");
       if (!openSectionModalName) window.scrollTo({ top: savedScrollY, behavior: "instant" });
-    }
-
-    function openSupportFromToast() {
-      document.getElementById("reply-toast")?.classList.add("hidden");
-      openSupportChat();
     }
 
     function updateFavoritesCounters() {
@@ -992,29 +910,6 @@
         document.body.classList.remove("modal-open");
         if (!isSupportChatOpen) window.scrollTo({ top: savedScrollY, behavior: "instant" });
       }
-    }
-
-    function applyStockMap(stockMap) {
-      if (!stockMap || typeof stockMap !== "object") return;
-      PRODUCTS.forEach((p) => {
-        if (Object.prototype.hasOwnProperty.call(stockMap, p.id)) p.stock = Math.max(0, Number(stockMap[p.id]) || 0);
-      });
-      renderCatalog(); renderFavorites(); renderCart();
-    }
-
-    async function fetchRemoteReviewsAndStock() {
-      try {
-        const res = await fetchWithTimeout(`${STOCK_API_URL}?action=all`, { method: "GET" }, 6000);
-        const data = await res.json();
-        if (data?.ok) {
-          if (data.stock) applyStockMap(data.stock);
-          if (Array.isArray(data.reviews)) {
-            state.reviews = data.reviews;
-            localStorage.setItem("tma_reviews_cache", JSON.stringify(state.reviews));
-            renderReviewsUI();
-          }
-        }
-      } catch (_) { renderReviewsUI(); }
     }
 
     function starsString(rating) {
@@ -1062,24 +957,16 @@
       renderReviewsUI();
     }
 
-    async function submitReview() {
+    function submitReview() {
       const text = document.getElementById("review-text-input").value.trim().slice(0, 100);
       if (!text) { showNotice("Напишите текст отзыва."); return; }
-      const btn = document.getElementById("publish-review-btn");
-      btn.disabled = true;
       const tgUser = tg?.initDataUnsafe?.user;
       const author = state.profile.name || tgUser?.first_name || "Покупатель";
-      const userId = getClientUserId();
-
-      const resp = await postToBackend({ action: "add_review", rating: selectedRating, text, author, userId });
-      if (resp.ok && Array.isArray(resp.data?.reviews)) state.reviews = resp.data.reviews;
-      else state.reviews.unshift({ id: String(Date.now()), author, rating: selectedRating, text, createdAt: "Только что" });
-
+      state.reviews.unshift({ id: String(Date.now()), author, rating: selectedRating, text, createdAt: "Только что" });
       localStorage.setItem("tma_reviews_cache", JSON.stringify(state.reviews));
       document.getElementById("review-text-input").value = "";
       updateReviewCounter();
       renderReviewsUI();
-      btn.disabled = false;
       showNotice("Отзыв опубликован!");
     }
 
@@ -1087,7 +974,7 @@
       const box = document.getElementById("support-thread");
       if (!box) return;
       if (!state.supportMessages.length) {
-        box.innerHTML = `<div class="msg-bubble msg-bot">Здравствуйте! Напишите ваш вопрос в чат — мы ответим здесь.<div class="msg-meta">Smokey Panda</div></div>`;
+        box.innerHTML = `<div class="msg-bubble msg-bot">Напишите сообщение ниже — при отправке откроется чат с ботом @${escapeHtml(BOT_USERNAME)} с кодом обращения.<div class="msg-meta">Smokey Panda</div></div>`;
         return;
       }
       box.innerHTML = state.supportMessages.map((m) => `
@@ -1099,80 +986,28 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function appendSupportReply(replyText, senderLabel = "Smokey Panda", timeStr = "", uniqueId = "") {
-      const clean = String(replyText || "").trim();
-      if (!clean) return;
-      if (uniqueId) {
-        const key = `tma_seen_reply_${uniqueId}`;
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(key, "1");
-      }
-      const t = timeStr || new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      state.supportMessages.push({ from: "bot", senderLabel, text: clean, time: t });
-      localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
-      renderSupportThread();
-      showReplyNotification(clean);
-    }
-
-    async function pollSupportReplies(manualTrigger = false) {
-      const userId = getClientUserId();
-      if (!userId) return;
-      try {
-        const res = await fetchWithTimeout(`${STOCK_API_URL}?action=support_replies&userId=${encodeURIComponent(userId)}`, { method: "GET" }, 6000);
-        const data = await res.json();
-        if (data?.ok && Array.isArray(data.replies)) {
-          data.replies.forEach((rep) => {
-            if (rep.text) appendSupportReply(rep.text, rep.author || "Smokey Panda", rep.time || "", String(rep.id || ""));
-          });
-        }
-      } catch (_) {}
-      if (manualTrigger) renderSupportThread();
-    }
-
     function onSupportInputKeydown(e) {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendSupportMessage(); }
     }
 
-    async function sendSupportMessage() {
+    function sendSupportMessage() {
       const inp = document.getElementById("support-msg-input");
       const text = inp.value.trim();
       if (!text) { showNotice("Введите сообщение для поддержки."); return; }
 
-      const btn = document.getElementById("send-support-btn");
-      btn.disabled = true;
-
-      const tgUser = tg?.initDataUnsafe?.user;
-      const author = state.profile.name || tgUser?.first_name || "Покупатель";
-      const username = state.profile.tgNick || (tgUser?.username ? `@${tgUser.username}` : "");
-      const userId = getClientUserId();
+      const ticketCode = "sup_" + Math.random().toString(36).slice(2, 8);
       const timeStr = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
-      state.supportMessages.push({ from: "user", text, time: timeStr });
+      state.supportMessages.push({
+        from: "user",
+        text,
+        time: `${timeStr} · код ${ticketCode}`
+      });
       inp.value = "";
       localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
       renderSupportThread();
 
-      const resp = await postToBackend({
-        action: "support_message",
-        text,
-        author,
-        username,
-        userId,
-        supportChatId: SUPPORT_CHAT_ID
-      });
-
-      if (!resp.ok) {
-        state.supportMessages.push({
-          from: "bot",
-          senderLabel: "Система",
-          text: `Не удалось отправить сообщение: ${resp.error || "проверьте настройку бэкенда"}.`,
-          time: timeStr
-        });
-        localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
-        renderSupportThread();
-      }
-
-      btn.disabled = false;
+      openBotWithStart(ticketCode);
     }
 
     function openAgeModal(afterConfirmCallback = null) {
@@ -1352,7 +1187,7 @@
     }
 
     function showConfirmModalNow() {
-      const items = [], orderLines = [], rawItems = [];
+      const items = [], rawItems = [];
       let sum = 0, qtyTotal = 0;
       for (const [id, rawQty] of Object.entries(state.cart)) {
         const prod = PRODUCTS.find((p) => p.id === Number(id));
@@ -1360,14 +1195,13 @@
           const qty = Math.min(prod.stock, rawQty);
           const linePrice = prod.price * qty;
           items.push(`${prod.brand} ${prod.flavor} (${prod.meta}) x${qty} — ${formatEur(linePrice)}`);
-          orderLines.push(`${prod.brand} ${prod.flavor} x${qty}`);
           rawItems.push({ id: prod.id, qty });
           sum += linePrice; qtyTotal += qty;
         }
       }
       if (!items.length) return;
       modalItemsSum = sum;
-      pendingOrder = { id: Math.floor(1000 + Math.random() * 9000), items, orderLines, rawItems, itemsSum: sum, qtyTotal };
+      pendingOrder = { id: Math.floor(1000 + Math.random() * 9000), items, rawItems, itemsSum: sum, qtyTotal };
       const defaultDelivery = state.profile.delivery || "Встреча / Самовывоз";
       const defaultFee = defaultDelivery === "Доставка" ? DELIVERY_FEE : 0;
       document.getElementById("confirm-items-summary").innerHTML = `
@@ -1396,43 +1230,8 @@
       renderCart();
     }
 
-    async function sendOrderToServer(order) {
-      const tgUser = tg?.initDataUnsafe?.user || {};
-      const clientUserId = getClientUserId();
-      const numericTgId = tgUser.id ? Number(tgUser.id) : null;
-      const tgUsername = tgUser.username ? `@${tgUser.username}` : (order.tgNick || "");
-
-      const resp = await postToBackend({
-        action: "new_order",
-        ordersChatId: ORDERS_CHAT_ID,
-        supportChatId: SUPPORT_CHAT_ID,
-        clientUserId,
-        telegramUserId: numericTgId,
-        telegramUsername: tgUsername,
-        order: { ...order, telegramUserId: numericTgId, telegramUsername: tgUsername }
-      });
-
-      if (resp.ok && resp.data?.stock) applyStockMap(resp.data.stock);
-      return resp;
-    }
-
-    async function retrySendOrder(orderId) {
-      const target = state.orders.find((o) => String(o.id) === String(orderId));
-      if (!target) return;
-      const resp = await sendOrderToServer(target);
-      target.sentStatus = resp.ok ? "sent" : "error";
-      target.lastError = resp.ok ? "" : (resp.error || "Ошибка отправки");
-      target.dmSent = Boolean(resp.data?.dmSent);
-      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
-      renderOrders();
-      showNotice(resp.ok ? "Заказ успешно отправлен!" : `Ошибка отправки: ${target.lastError}`);
-    }
-
-    async function submitConfirmedOrder() {
+    function submitConfirmedOrder() {
       if (!pendingOrder) return;
-      const submitBtn = document.getElementById("submit-order-btn");
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Отправка..."; }
-
       const tgUser = tg?.initDataUnsafe?.user;
       const deliveryFee = modalDeliveryChoice === "Доставка" ? DELIVERY_FEE : 0;
       const grandTotalNum = pendingOrder.itemsSum + deliveryFee;
@@ -1447,20 +1246,11 @@
         comment: document.getElementById("modal-comment").value.trim(),
         delivery: modalDeliveryChoice,
         items: pendingOrder.items,
-        orderLines: pendingOrder.orderLines,
         rawItems: pendingOrder.rawItems,
         itemsSum: pendingOrder.itemsSum,
         deliveryFee,
-        total: formatEur(grandTotalNum),
-        sentStatus: "pending",
-        lastError: "",
-        dmSent: false
+        total: formatEur(grandTotalNum)
       };
-
-      const resp = await sendOrderToServer(order);
-      order.sentStatus = resp.ok ? "sent" : "error";
-      order.lastError = resp.ok ? "" : (resp.error || "Ошибка связи с сервером");
-      order.dmSent = Boolean(resp.data?.dmSent);
 
       order.rawItems.forEach((it) => {
         const p = PRODUCTS.find((x) => x.id === it.id);
@@ -1477,20 +1267,16 @@
 
       renderCatalog(); renderFavorites(); renderCart(); renderOrders();
 
-      const statusText = order.sentStatus === "sent"
-        ? (order.dmSent ? "Заказ отправлен, подтверждение направлено в личные сообщения." : "Заказ отправлен в чат заказов.")
-        : `Заказ сохранён в «Мои заказы», но отправка не прошла (${order.lastError}). Нажмите «Повторить» в разделе заказов.`;
-
       openSuccessModal(
         `Заказ #${order.id}`,
         `
-          <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)}</div>
+          <div style="font-weight: 800; color: #fff; margin-bottom: 6px;">Заказ #${escapeHtml(order.id)} сохранён</div>
           <div>Сумма: <strong style="color: var(--pink-bright);">${escapeHtml(order.total)}</strong> · ${escapeHtml(order.delivery)}</div>
-          <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">${escapeHtml(statusText)}</div>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--muted);">Сейчас откроется чат с ботом @${escapeHtml(BOT_USERNAME)} с кодом заказа <strong>ord_${escapeHtml(order.id)}</strong>.</div>
         `
       );
 
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "Отправить заказ"; }
+      openBotWithStart(`ord_${order.id}`);
     }
 
     function deleteOrder(orderId) {
@@ -1501,23 +1287,18 @@
 
     function renderOrders() {
       document.getElementById("orders-list").innerHTML = state.orders.length
-        ? state.orders.map((o) => {
-            const isSent = o.sentStatus === "sent";
-            return `
-              <div class="order-card-item">
-                <div style="min-width: 0;">
-                  <strong>#${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <strong style="color: var(--pink-bright);">${escapeHtml(o.total)}</strong>
-                  <span style="margin-left: 6px; font-size: 11px; font-weight: 800; color: ${isSent ? "var(--ok)" : "var(--danger)"};">${isSent ? "Отправлен" : "Не отправлен"}</span><br>
-                  <span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span>
-                  ${!isSent && o.lastError ? `<div style="color:var(--danger);font-size:11px;margin-top:3px;">${escapeHtml(o.lastError)}</div>` : ""}
-                </div>
-                <div class="order-actions-col">
-                  ${!isSent ? `<button type="button" class="mini-btn" onclick="retrySendOrder('${escapeHtml(o.id)}')">Повторить</button>` : ""}
-                  <button type="button" class="delete-order-btn" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
-                </div>
+        ? state.orders.map((o) => `
+            <div class="order-card-item">
+              <div style="min-width: 0;">
+                <strong>#${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <strong style="color: var(--pink-bright);">${escapeHtml(o.total)}</strong><br>
+                <span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span>
               </div>
-            `;
-          }).join("")
+              <div class="order-actions-col">
+                <button type="button" class="mini-btn" onclick="openBotWithStart('ord_${escapeHtml(o.id)}')">В бот</button>
+                <button type="button" class="delete-order-btn" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
+              </div>
+            </div>
+          `).join("")
         : "Пока заказов нет.";
     }
 
@@ -1550,7 +1331,6 @@
 
     if (tg && tg.MainButton) tg.MainButton.onClick(openConfirmModal);
     updateFavoritesCounters();
-    updateChatBadge();
     renderBrandAssets();
     applyProfileUI();
     renderCatalog();
@@ -1559,9 +1339,6 @@
     renderSupportThread();
     renderOrders();
     renderCart();
-    fetchRemoteReviewsAndStock();
-    pollSupportReplies(false);
-    setInterval(() => pollSupportReplies(false), 6000);
   </script>
 </body>
 </html>
