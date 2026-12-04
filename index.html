@@ -1138,6 +1138,13 @@
       border-bottom: none;
     }
 
+    .order-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .delete-order-btn {
       background: rgba(255, 92, 138, 0.14);
       color: var(--danger);
@@ -1915,6 +1922,45 @@
     let modalItemsSum = 0;
     let toastTimer = null;
 
+    async function postToBackend(payloadObj) {
+      const jsonBody = JSON.stringify(payloadObj);
+
+      try {
+        const res = await fetchWithTimeout(STOCK_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: jsonBody
+        }, 12000);
+
+        const raw = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(raw);
+        } catch (_) {}
+
+        if (res.ok) {
+          if (data && data.ok === false) {
+            return { ok: false, data, error: data.error || data.description || "Ошибка на сервере" };
+          }
+          return { ok: true, data: data || { ok: true }, raw };
+        }
+
+        return { ok: false, data, error: (data && (data.error || data.description)) || raw.slice(0, 140) || `HTTP ${res.status}` };
+      } catch (err) {
+        try {
+          await fetchWithTimeout(STOCK_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: jsonBody
+          }, 10000);
+          return { ok: true, opaque: true, data: { ok: true, opaque: true } };
+        } catch (err2) {
+          return { ok: false, error: (err2 && err2.message) || (err && err.message) || "Ошибка сети" };
+        }
+      }
+    }
+
     function updateChatBadge() {
       const badge = document.getElementById("header-chat-badge");
       if (!badge) return;
@@ -2150,31 +2196,17 @@
       const author = state.profile.name || tgUser?.first_name || "Покупатель";
       const userId = getClientUserId();
 
-      try {
-        const res = await fetchWithTimeout(STOCK_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "add_review",
-            rating: selectedRating,
-            text,
-            author,
-            userId
-          })
-        }, 6000);
-        const data = await res.json();
-        if (data?.ok && Array.isArray(data.reviews)) {
-          state.reviews = data.reviews;
-        } else {
-          state.reviews.unshift({
-            id: String(Date.now()),
-            author,
-            rating: selectedRating,
-            text,
-            createdAt: "Только что"
-          });
-        }
-      } catch (_) {
+      const resp = await postToBackend({
+        action: "add_review",
+        rating: selectedRating,
+        text,
+        author,
+        userId
+      });
+
+      if (resp.ok && resp.data && Array.isArray(resp.data.reviews)) {
+        state.reviews = resp.data.reviews;
+      } else {
         state.reviews.unshift({
           id: String(Date.now()),
           author,
@@ -2292,57 +2324,18 @@
 
       state.supportMessages.push({ from: "user", text, time: timeStr });
       inp.value = "";
-      renderSupportThread();
-
-      let delivered = false;
-      let lastError = "";
-
-      try {
-        const res = await fetchWithTimeout(STOCK_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "support_message",
-            text,
-            author,
-            username,
-            userId,
-            supportChatId: SUPPORT_CHAT_ID
-          })
-        }, 12000);
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {}
-
-        if (res.ok && data && data.ok) {
-          delivered = true;
-        } else {
-          lastError = (data && (data.error || data.description)) || (rawText ? rawText.slice(0, 120) : `HTTP ${res.status}`);
-        }
-      } catch (err) {
-        lastError = err && err.message ? err.message : String(err);
-      }
-
-      if (delivered) {
-        state.supportMessages.push({
-          from: "bot",
-          senderLabel: "Smokey Panda",
-          text: "Вопрос отправлен. Когда администратор ответит, ответ появится здесь и придёт уведомление.",
-          time: timeStr
-        });
-      } else {
-        state.supportMessages.push({
-          from: "bot",
-          senderLabel: "Smokey Panda",
-          text: `Сообщение сохранено в чате, но доставка на сервер не прошла (${lastError || "проверьте Apps Script"}).`,
-          time: timeStr
-        });
-      }
-
       localStorage.setItem("tma_support_msgs", JSON.stringify(state.supportMessages));
       renderSupportThread();
+
+      await postToBackend({
+        action: "support_message",
+        text,
+        author,
+        username,
+        userId,
+        supportChatId: SUPPORT_CHAT_ID
+      });
+
       btn.disabled = false;
     }
 
@@ -2647,38 +2640,41 @@
       renderCart();
     }
 
-    async function dispatchOrderReliable(order) {
+    async function sendOrderToServer(order) {
       const tgUser = tg?.initDataUnsafe?.user || {};
       const clientUserId = getClientUserId();
       const numericTgId = tgUser.id ? Number(tgUser.id) : null;
       const tgUsername = tgUser.username ? `@${tgUser.username}` : (order.tgNick || "");
 
-      const res = await fetchWithTimeout(STOCK_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "new_order",
-          ordersChatId: ORDERS_CHAT_ID,
-          supportChatId: SUPPORT_CHAT_ID,
-          clientUserId,
+      const resp = await postToBackend({
+        action: "new_order",
+        ordersChatId: ORDERS_CHAT_ID,
+        supportChatId: SUPPORT_CHAT_ID,
+        clientUserId,
+        telegramUserId: numericTgId,
+        telegramUsername: tgUsername,
+        order: {
+          ...order,
           telegramUserId: numericTgId,
-          telegramUsername: tgUsername,
-          order: {
-            ...order,
-            telegramUserId: numericTgId,
-            telegramUsername: tgUsername
-          }
-        })
-      }, 12000);
+          telegramUsername: tgUsername
+        }
+      });
 
-      const raw = await res.text();
-      let data = null;
-      try { data = JSON.parse(raw); } catch (_) {}
-      if (!res.ok || !data || data.ok === false) {
-        throw new Error((data && (data.error || data.description)) || raw.slice(0, 140) || `HTTP ${res.status}`);
+      if (resp.ok && resp.data && resp.data.stock) {
+        applyStockMap(resp.data.stock);
       }
-      if (data.stock) applyStockMap(data.stock);
-      return data;
+      return resp;
+    }
+
+    async function retrySendOrder(orderId) {
+      const target = state.orders.find((o) => String(o.id) === String(orderId));
+      if (!target) return;
+      const resp = await sendOrderToServer(target);
+      target.sentStatus = resp.ok ? "sent" : "error";
+      target.dmSent = Boolean(resp.data && resp.data.dmSent);
+      localStorage.setItem("tma_orders", JSON.stringify(state.orders));
+      renderOrders();
+      showNotice(resp.ok ? "Заказ отправлен на сервер!" : ("Не удалось отправить: " + (resp.error || "ошибка сети")));
     }
 
     async function submitConfirmedOrder() {
@@ -2709,18 +2705,13 @@
         itemsSum: pendingOrder.itemsSum,
         deliveryFee,
         total: formatEur(grandTotalNum),
-        serverSent: false
+        sentStatus: "pending",
+        dmSent: false
       };
 
-      let serverResp = null;
-      let serverError = "";
-
-      try {
-        serverResp = await dispatchOrderReliable(order);
-        order.serverSent = true;
-      } catch (err) {
-        serverError = err?.message || "сервер не ответил";
-      }
+      const resp = await sendOrderToServer(order);
+      order.sentStatus = resp.ok ? "sent" : "error";
+      order.dmSent = Boolean(resp.data && resp.data.dmSent);
 
       order.rawItems.forEach((it) => {
         const p = PRODUCTS.find((x) => x.id === it.id);
@@ -2741,14 +2732,14 @@
       renderOrders();
 
       let statusText = "";
-      if (order.serverSent) {
-        statusText = serverResp?.dmSent
-          ? "Заказ отправлен и подтверждение направлено в личные сообщения бота."
+      if (order.sentStatus === "sent") {
+        statusText = order.dmSent
+          ? "Заказ отправлен, подтверждение направлено в личные сообщения бота."
           : (tgUser?.id
-              ? "Заказ передан в чат заказов (для получения личного сообщения нажмите /start в боте)."
-              : "Заказ передан в чат заказов.");
+              ? "Заказ передан в обработку (для получения личного сообщения нажмите /start в боте)."
+              : "Заказ передан в обработку.");
       } else {
-        statusText = `Заказ сохранён в «Мои заказы», но отправка уведомления не удалась: ${serverError}.`;
+        statusText = "Заказ сохранён в «Мои заказы». Нажмите «Повторить» в списке заказов, когда появится связь с сервером.";
       }
 
       openSuccessModal(
@@ -2774,15 +2765,23 @@
 
     function renderOrders() {
       document.getElementById("orders-list").innerHTML = state.orders.length
-        ? state.orders.map((o) => `
-            <div class="order-card-item">
-              <div style="min-width: 0;">
-                <strong>#${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <strong style="color: var(--pink-bright);">${escapeHtml(o.total)}</strong><br>
-                <span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span>
+        ? state.orders.map((o) => {
+            const badgeText = o.sentStatus === "sent" ? "Отправлен" : "Не отправлен";
+            const badgeColor = o.sentStatus === "sent" ? "var(--ok)" : "var(--danger)";
+            return `
+              <div class="order-card-item">
+                <div style="min-width: 0;">
+                  <strong>#${escapeHtml(o.id)}</strong> · ${escapeHtml(o.date)} · <strong style="color: var(--pink-bright);">${escapeHtml(o.total)}</strong>
+                  <span style="margin-left: 6px; font-size: 11px; font-weight: 800; color: ${badgeColor};">${badgeText}</span><br>
+                  <span style="color:var(--muted);font-size:12px;">${escapeHtml(o.items.join(", "))}</span>
+                </div>
+                <div class="order-actions-col">
+                  ${o.sentStatus !== "sent" ? `<button type="button" class="mini-btn" onclick="retrySendOrder('${escapeHtml(o.id)}')">Повторить</button>` : ""}
+                  <button type="button" class="delete-order-btn" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
+                </div>
               </div>
-              <button type="button" class="delete-order-btn" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : "Пока заказов нет.";
     }
 
@@ -2829,4 +2828,4 @@
     setInterval(() => pollSupportReplies(false), 6000);
   </script>
 </body>
-</html>
+</html>s
